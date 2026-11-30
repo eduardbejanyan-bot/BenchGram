@@ -20,6 +20,13 @@
     <string name="BenchGramSaveViewOnceMedia">Сохранять самоуничтожающиеся медиа</string>
     <string name="BenchGramSaveViewOnceMediaInfo">Сохранять одноразовые фото, видео, голосовые и видеосообщения после просмотра, а также разрешить скриншоты.</string>
     <string name="BenchGramDeletedMessage">удалено</string>
+    <string name="BenchGramUserId">ID пользователя</string>
+    <string name="BenchGramChatId">ID чата</string>
+    <string name="BenchGramIdCopied">ID скопирован в буфер обмена</string>
+    <string name="BenchGramRegistrationDate">Дата регистрации</string>
+    <string name="BenchGramRegistrationApprox">Примерно %s</string>
+    <string name="BenchGramCopyMessageId">Скопировать ID сообщения</string>
+    <string name="BenchGramMessageIdCopied">ID сообщения скопирован: %d</string>
     <string name="LanguageName">Русский</string>
     <string name="English">Английский</string>
     <string name="LanguageNameInEnglish">Russian</string>

@@ -1298,6 +1298,7 @@ public class ChatActivity extends BaseFragment implements
     public final static int OPTION_WELCOME_REVERT = 116;
     public final static int OPTION_SEND_MONEY = 117;
     public final static int OPTION_STOP_LIVE_LOCATION = 118;
+    public final static int OPTION_BENCHGRAM_COPY_MESSAGE_ID = 119;
 
     private final static int[] allowedNotificationsDuringChatListAnimations = new int[]{
             NotificationCenter.messagesRead,
@@ -34980,6 +34981,16 @@ public class ChatActivity extends BaseFragment implements
                 getMediaDataController().addRecentSticker(MediaDataController.TYPE_FAVE, selectedObject, selectedObject.getDocument(), (int) (System.currentTimeMillis() / 1000), true);
                 break;
             }
+            case OPTION_BENCHGRAM_COPY_MESSAGE_ID: {
+                if (selectedObject != null) {
+                    int msgId = selectedObject.getId();
+                    AndroidUtilities.addToClipboard(String.valueOf(msgId));
+                    if (BulletinFactory.canShowBulletin(ChatActivity.this)) {
+                        BulletinFactory.of(ChatActivity.this).createCopyBulletin(LocaleController.formatString(R.string.BenchGramMessageIdCopied, msgId)).show();
+                    }
+                }
+                break;
+            }
             case OPTION_COPY_LINK: {
                 TLRPC.TL_channels_exportMessageLink req = new TLRPC.TL_channels_exportMessageLink();
                 if (selectedObject == replyingMessageObject && isComments) {
@@ -47124,6 +47135,12 @@ public class ChatActivity extends BaseFragment implements
             items.add(getString(R.string.WelcomeMessageRevert));
             options.add(OPTION_WELCOME_REVERT);
             icons.add(R.drawable.outline_revert_24);
+        }
+
+        if (selectedObject != null && selectedObject.getId() != 0) {
+            items.add(LocaleController.formatString(R.string.BenchGramCopyMessageId, R.string.BenchGramCopyMessageId) + " (" + selectedObject.getId() + ")");
+            options.add(OPTION_BENCHGRAM_COPY_MESSAGE_ID);
+            icons.add(R.drawable.msg_copy);
         }
     }
 

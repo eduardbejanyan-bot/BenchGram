@@ -23,6 +23,13 @@
     <string name="BenchGramTrackOnlineSection">Online Tracker</string>
     <string name="BenchGramTrackOnline">Track Exact Online Times</string>
     <string name="BenchGramTrackOnlineInfo">Remember and show when contacts were actually seen online or typing, even when their status is hidden or set to recently.</string>
+    <string name="BenchGramUserId">User ID</string>
+    <string name="BenchGramChatId">Chat ID</string>
+    <string name="BenchGramIdCopied">ID copied to clipboard</string>
+    <string name="BenchGramRegistrationDate">Registration Date</string>
+    <string name="BenchGramRegistrationApprox">Approx. %s</string>
+    <string name="BenchGramCopyMessageId">Copy Message ID</string>
+    <string name="BenchGramMessageIdCopied">Message ID copied: %d</string>
     <string name="LanguageName">English</string>
     <string name="English">English</string>
     <string name="LanguageNameInEnglish">English</string>

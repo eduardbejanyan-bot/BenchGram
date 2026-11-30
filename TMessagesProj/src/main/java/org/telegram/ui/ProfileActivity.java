@@ -671,6 +671,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
     private int userInfoRow;
     private int channelInfoRow;
     private int usernameRow;
+    private int idRow = -1;
+    private int regDateRow = -1;
     private int notificationsDividerRow;
     private int notificationsRow;
     private int bizHoursRow;
@@ -7791,6 +7793,21 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             popupWindow.showAtLocation(getFragmentView(), 0, (int) px, (int) py);
             popupWindow.dimBehind();
             return true;
+        } else if (position == idRow || position == regDateRow) {
+            String toCopy;
+            String toastText;
+            if (position == idRow) {
+                long currentId = userId != 0 ? userId : (chatId != 0 ? chatId : 0);
+                toCopy = String.valueOf(currentId);
+                toastText = LocaleController.getString(R.string.BenchGramIdCopied);
+            } else {
+                toCopy = getApproximateRegistrationDate(userId);
+                toastText = LocaleController.getString(R.string.BenchGramRegistrationDate);
+            }
+            if (AndroidUtilities.addToClipboard(toCopy)) {
+                BulletinFactory.of(this).createCopyBulletin(toastText).show();
+            }
+            return true;
         }
         return false;
     }
@@ -10884,6 +10901,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         locationRow = -1;
         channelInfoRow = -1;
         usernameRow = -1;
+        idRow = -1;
+        regDateRow = -1;
         settingsTimerRow = -1;
         settingsKeyRow = -1;
         notificationsDividerRow = -1;
@@ -11098,6 +11117,10 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 if (isBot && user != null && user.bot_has_main_app) {
                     botAppRow = rowCount++;
                 }
+                idRow = rowCount++;
+                if (!isBot) {
+                    regDateRow = rowCount++;
+                }
                 infoEndRow = rowCount - 1;
                 infoSectionRow = rowCount++;
 
@@ -11236,6 +11259,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 if (ChatObject.isPublic(currentChat)) {
                     usernameRow = rowCount++;
                 }
+                idRow = rowCount++;
             }
             if (emptyRow < 0 && emptyRow2 < 0) {
                 if (hasMusic || hasBalance || peerColor != null || actionsView == null) {
@@ -13751,6 +13775,15 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                             TLRPC.TL_channelLocation location = (TLRPC.TL_channelLocation) chatInfo.location;
                             detailCell.setTextAndValue(location.address, LocaleController.getString(R.string.AttachLocation), false);
                         }
+                    } else if (position == idRow) {
+                        long currentId = userId != 0 ? userId : (chatId != 0 ? chatId : 0);
+                        String idStr = String.valueOf(currentId);
+                        String label = userId != 0 ? LocaleController.getString(R.string.BenchGramUserId) : LocaleController.getString(R.string.BenchGramChatId);
+                        detailCell.setTextAndValue(idStr, label, false);
+                    } else if (position == regDateRow) {
+                        String approxDate = getApproximateRegistrationDate(userId);
+                        String value = LocaleController.formatString(R.string.BenchGramRegistrationApprox, approxDate);
+                        detailCell.setTextAndValue(value, LocaleController.getString(R.string.BenchGramRegistrationDate), false);
                     } else if (position == numberRow) {
                         TLRPC.User user = UserConfig.getInstance(currentAccount).getCurrentUser();
                         String value;
@@ -14487,7 +14520,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             if (position == infoHeaderRow || position == membersHeaderRow || position == settingsSectionRow2 ||
                     position == numberSectionRow || position == helpHeaderRow || position == debugHeaderRow || position == botPermissionsHeader) {
                 return VIEW_TYPE_HEADER;
-            } else if (position == phoneRow || position == locationRow || position == numberRow || position == birthdayRow) {
+            } else if (position == phoneRow || position == locationRow || position == numberRow || position == birthdayRow || position == idRow || position == regDateRow) {
                 return VIEW_TYPE_TEXT_DETAIL;
             } else if (position == usernameRow || position == setUsernameRow) {
                 return VIEW_TYPE_TEXT_DETAIL_MULTILINE;
@@ -15817,6 +15850,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             put(++pointer, userInfoRow, sparseIntArray);
             put(++pointer, channelInfoRow, sparseIntArray);
             put(++pointer, usernameRow, sparseIntArray);
+            put(++pointer, idRow, sparseIntArray);
+            put(++pointer, regDateRow, sparseIntArray);
             put(++pointer, notificationsDividerRow, sparseIntArray);
             put(++pointer, reportDividerRow, sparseIntArray);
             put(++pointer, notificationsRow, sparseIntArray);
@@ -16418,6 +16453,13 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         } else if (position == birthdayRow) {
             textToCopy = UserInfoActivity.birthdayString(userInfo.birthday);
             copiedText = getString(R.string.BirthdayCopied);
+        } else if (position == idRow) {
+            long currentId = userId != 0 ? userId : (chatId != 0 ? chatId : 0);
+            textToCopy = String.valueOf(currentId);
+            copiedText = LocaleController.getString(R.string.BenchGramIdCopied);
+        } else if (position == regDateRow) {
+            textToCopy = getApproximateRegistrationDate(userId);
+            copiedText = LocaleController.getString(R.string.BenchGramRegistrationDate);
         }
 
         final ItemOptions itemOptions = ItemOptions.makeOptions(this, cell);
@@ -17210,5 +17252,25 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         keys.add(Theme.key_profile_title);
         keys.add(Theme.key_chat_lockIcon);
         keys.add(Theme.key_avatar_actionBarSelectorBlue);
+    }
+
+    public static String getApproximateRegistrationDate(long userId) {
+        if (userId <= 0) {
+            return "—";
+        }
+        if (userId < 5_000_000L) return "2013";
+        if (userId < 25_000_000L) return "2014";
+        if (userId < 85_000_000L) return "2015";
+        if (userId < 230_000_000L) return "2016";
+        if (userId < 450_000_000L) return "2017";
+        if (userId < 750_000_000L) return "2018";
+        if (userId < 1_000_000_000L) return "2019";
+        if (userId < 1_400_000_000L) return "2020";
+        if (userId < 2_100_000_000L) return "2021";
+        if (userId < 5_500_000_000L) return "2022";
+        if (userId < 6_500_000_000L) return "2023";
+        if (userId < 7_500_000_000L) return "2024";
+        if (userId < 8_500_000_000L) return "2025";
+        return "2026";
     }
 }
