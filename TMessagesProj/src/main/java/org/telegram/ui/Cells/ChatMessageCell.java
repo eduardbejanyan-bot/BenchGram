@@ -16047,8 +16047,8 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                 }
             }
 
-            if (adminString == null && SharedSettings.benchGramCreatorBadge.get() && currentMessageObject != null) {
-                long fromId = currentMessageObject.getFromId();
+            if (adminString == null && org.telegram.utils.settings.SharedSettings.benchGramCreatorBadge.get() && currentMessageObject != null) {
+                long fromId = currentMessageObject.getFromChatId();
                 long clientUserId = UserConfig.getInstance(currentAccount).getClientUserId();
                 if (fromId == clientUserId && !currentMessageObject.isAnyKindOfSticker() && currentMessageObject.type != MessageObject.TYPE_ROUND_VIDEO) {
                     adminLabel = "⭐️ " + getString(R.string.BenchGramCreatorBadgeLabel);
