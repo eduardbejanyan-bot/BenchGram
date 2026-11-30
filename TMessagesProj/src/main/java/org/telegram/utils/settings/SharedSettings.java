@@ -67,6 +67,24 @@ public final class SharedSettings {
     public static final BooleanSetting benchGramTrackOnlineStatus =
         BooleanSetting.of("benchgram_track_online_status", true);
 
+    public static final BooleanSetting benchGramGhostListen =
+        BooleanSetting.of("benchgram_ghost_listen", true);
+
+    public static final BooleanSetting benchGramBlockAds =
+        BooleanSetting.of("benchgram_block_ads", true);
+
+    public static final BooleanSetting benchGramSaveRestrictedMedia =
+        BooleanSetting.of("benchgram_save_restricted_media", true);
+
+    public static final BooleanSetting benchGramGotoFirstMessage =
+        BooleanSetting.of("benchgram_goto_first_message", true);
+
+    public static final BooleanSetting benchGramCreatorBadge =
+        BooleanSetting.of("benchgram_creator_badge", true);
+
+    public static final BooleanSetting benchGramMessageEditHistory =
+        BooleanSetting.of("benchgram_message_edit_history", true);
+
     private SharedSettings() {
     }
 }

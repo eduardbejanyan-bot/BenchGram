@@ -6673,6 +6673,9 @@ public class MessagesController extends BaseController implements NotificationCe
     }
 
     public boolean isChatNoForwards(TLRPC.Chat chat) {
+        if (SharedSettings.benchGramSaveRestrictedMedia.get()) {
+            return false;
+        }
         if (chat == null) {
             return false;
         }
@@ -6686,18 +6689,30 @@ public class MessagesController extends BaseController implements NotificationCe
     }
 
     public boolean isChatNoForwards(long chatId) {
+        if (SharedSettings.benchGramSaveRestrictedMedia.get()) {
+            return false;
+        }
         return isChatNoForwards(getChat(chatId));
     }
 
     public boolean isPeerNoForwards(long dialogId) {
+        if (SharedSettings.benchGramSaveRestrictedMedia.get()) {
+            return false;
+        }
         return dialogId > 0 ? isUserNoForwards(dialogId) : isChatNoForwards(-dialogId);
     }
 
     public boolean isUserNoForwards(long userId) {
+        if (SharedSettings.benchGramSaveRestrictedMedia.get()) {
+            return false;
+        }
         return isUserNoForwards(getUserFull(userId));
     }
 
     public boolean isUserNoForwards(TLRPC.UserFull userFull) {
+        if (SharedSettings.benchGramSaveRestrictedMedia.get()) {
+            return false;
+        }
         if (userFull == null) {
             return false;
         }
@@ -14437,6 +14452,9 @@ public class MessagesController extends BaseController implements NotificationCe
         if (messageObject.scheduled) {
             return;
         }
+        if (SharedSettings.benchGramGhostRead.get() || SharedSettings.benchGramGhostListen.get()) {
+            return;
+        }
         ArrayList<Integer> arrayList = new ArrayList<>();
         if (messageObject.messageOwner.mentioned) {
             getMessagesStorage().markMentionMessageAsRead(-messageObject.messageOwner.peer_id.channel_id, messageObject.getId(), messageObject.getDialogId());
@@ -19989,6 +20007,19 @@ public class MessagesController extends BaseController implements NotificationCe
 
 
         if (editingMessages != null) {
+            if (SharedSettings.benchGramMessageEditHistory.get()) {
+                for (int b = 0, size = editingMessages.size(); b < size; b++) {
+                    long did = editingMessages.keyAt(b);
+                    ArrayList<MessageObject> messageObjects = editingMessages.valueAt(b);
+                    for (int a = 0, size2 = messageObjects.size(); a < size2; a++) {
+                        MessageObject mo = messageObjects.get(a);
+                        if (mo != null && mo.messageOwner != null) {
+                            getMessagesStorage().recordBenchGramPreviousMessage(did, mo.getId());
+                            getMessagesStorage().saveBenchGramMessageEdit(did, mo.getId(), mo.messageOwner.edit_date > 0 ? mo.messageOwner.edit_date : (int) (System.currentTimeMillis() / 1000), mo.messageOwner.message);
+                        }
+                    }
+                }
+            }
             for (int b = 0, size = editingMessages.size(); b < size; b++) {
                 TLRPC.TL_messages_messages messagesRes = new TLRPC.TL_messages_messages();
                 ArrayList<MessageObject> messageObjects = editingMessages.valueAt(b);
@@ -21831,6 +21862,9 @@ public class MessagesController extends BaseController implements NotificationCe
     }
 
     public SponsoredMessagesInfo getSponsoredMessages(long dialogId) {
+        if (SharedSettings.benchGramBlockAds.get()) {
+            return null;
+        }
         SponsoredMessagesInfo info = sponsoredMessages.get(dialogId);
         if (info != null && (info.loading || Math.abs(SystemClock.elapsedRealtime() - info.loadTime) <= 5 * 60 * 1000)) {
             return info;

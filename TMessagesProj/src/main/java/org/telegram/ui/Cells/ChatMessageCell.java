@@ -16047,6 +16047,17 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                 }
             }
 
+            if (adminString == null && SharedSettings.benchGramCreatorBadge.get() && currentMessageObject != null) {
+                long fromId = currentMessageObject.getFromId();
+                long clientUserId = UserConfig.getInstance(currentAccount).getClientUserId();
+                if (fromId == clientUserId && !currentMessageObject.isAnyKindOfSticker() && currentMessageObject.type != MessageObject.TYPE_ROUND_VIDEO) {
+                    adminLabel = "⭐️ " + getString(R.string.BenchGramCreatorBadgeLabel);
+                    isTag = true;
+                    isOwner = true;
+                    adminString = new SpannableStringBuilder(adminLabel);
+                }
+            }
+
             int boosts = currentMessageObject.messageOwner.from_boosts_applied;
             if (boosts > 0) {
                 if (adminString == null) {

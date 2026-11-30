@@ -1580,6 +1580,7 @@ public class MessagesStorage extends BaseController {
                 database.executeFast("DELETE FROM media_v4").stepThis().dispose();
                 database.executeFast("DELETE FROM benchgram_deleted_messages").stepThis().dispose();
                 database.executeFast("DELETE FROM benchgram_user_last_seen").stepThis().dispose();
+                database.executeFast("DELETE FROM benchgram_edit_history").stepThis().dispose();
                 synchronized (benchGramDeletedLock) {
                     benchGramDeletedMessages.clear();
                 }
@@ -15850,6 +15851,126 @@ public class MessagesStorage extends BaseController {
                     state.dispose();
                 }
             }
+        });
+    }
+
+    public static class BenchGramEditHistoryEntry {
+        public long dialogId;
+        public int messageId;
+        public int editDate;
+        public String text;
+
+        public BenchGramEditHistoryEntry(long dialogId, int messageId, int editDate, String text) {
+            this.dialogId = dialogId;
+            this.messageId = messageId;
+            this.editDate = editDate;
+            this.text = text;
+        }
+    }
+
+    public void saveBenchGramMessageEdit(long dialogId, int messageId, int editDate, String text) {
+        if (dialogId == 0 || messageId == 0 || TextUtils.isEmpty(text)) {
+            return;
+        }
+        storageQueue.postRunnable(() -> {
+            if (database == null) {
+                return;
+            }
+            SQLitePreparedStatement state = null;
+            try {
+                database.executeFast("CREATE TABLE IF NOT EXISTS benchgram_edit_history(uid INTEGER, mid INTEGER, date INTEGER, text TEXT)").stepThis().dispose();
+                state = database.executeFast("INSERT INTO benchgram_edit_history VALUES(?, ?, ?, ?)");
+                state.requery();
+                state.bindLong(1, dialogId);
+                state.bindInteger(2, messageId);
+                state.bindInteger(3, editDate);
+                state.bindString(4, text);
+                state.step();
+            } catch (Exception e) {
+                FileLog.e(e);
+            } finally {
+                if (state != null) {
+                    state.dispose();
+                }
+            }
+        });
+    }
+
+    public void recordBenchGramPreviousMessage(long dialogId, int messageId) {
+        if (dialogId == 0 || messageId == 0) {
+            return;
+        }
+        storageQueue.postRunnable(() -> {
+            if (database == null) {
+                return;
+            }
+            SQLiteCursor cursor = null;
+            SQLitePreparedStatement state = null;
+            try {
+                cursor = database.queryFinalized("SELECT data FROM messages_v2 WHERE uid = " + dialogId + " AND mid = " + messageId);
+                if (cursor.next()) {
+                    NativeByteBuffer data = cursor.byteBufferValue(0);
+                    if (data != null) {
+                        TLRPC.Message oldMsg = TLRPC.Message.TLdeserialize(data, data.readInt32(false), false);
+                        data.reuse();
+                        if (oldMsg != null && !TextUtils.isEmpty(oldMsg.message)) {
+                            database.executeFast("CREATE TABLE IF NOT EXISTS benchgram_edit_history(uid INTEGER, mid INTEGER, date INTEGER, text TEXT)").stepThis().dispose();
+                            SQLiteCursor countCursor = database.queryFinalized("SELECT COUNT(*) FROM benchgram_edit_history WHERE uid = " + dialogId + " AND mid = " + messageId);
+                            int count = 0;
+                            if (countCursor.next()) {
+                                count = countCursor.intValue(0);
+                            }
+                            countCursor.dispose();
+                            if (count == 0) {
+                                state = database.executeFast("INSERT INTO benchgram_edit_history VALUES(?, ?, ?, ?)");
+                                state.requery();
+                                state.bindLong(1, dialogId);
+                                state.bindInteger(2, messageId);
+                                state.bindInteger(3, oldMsg.date);
+                                state.bindString(4, oldMsg.message);
+                                state.step();
+                            }
+                        }
+                    }
+                }
+            } catch (Exception e) {
+                FileLog.e(e);
+            } finally {
+                if (cursor != null) {
+                    cursor.dispose();
+                }
+                if (state != null) {
+                    state.dispose();
+                }
+            }
+        });
+    }
+
+    public void getBenchGramMessageEdits(long dialogId, int messageId, Utilities.Callback<ArrayList<BenchGramEditHistoryEntry>> callback) {
+        if (callback == null) {
+            return;
+        }
+        storageQueue.postRunnable(() -> {
+            ArrayList<BenchGramEditHistoryEntry> list = new ArrayList<>();
+            if (database != null) {
+                SQLiteCursor cursor = null;
+                try {
+                    database.executeFast("CREATE TABLE IF NOT EXISTS benchgram_edit_history(uid INTEGER, mid INTEGER, date INTEGER, text TEXT)").stepThis().dispose();
+                    cursor = database.queryFinalized(String.format(Locale.US, "SELECT date, text FROM benchgram_edit_history WHERE uid = %d AND mid = %d ORDER BY date ASC", dialogId, messageId));
+                    while (cursor.next()) {
+                        int date = cursor.intValue(0);
+                        String text = cursor.stringValue(1);
+                        list.add(new BenchGramEditHistoryEntry(dialogId, messageId, date, text));
+                    }
+                } catch (Exception e) {
+                    FileLog.e(e);
+                } finally {
+                    if (cursor != null) {
+                        cursor.dispose();
+                    }
+                }
+            }
+            AndroidUtilities.runOnUIThread(() -> callback.run(list));
         });
     }
 

@@ -1299,6 +1299,7 @@ public class ChatActivity extends BaseFragment implements
     public final static int OPTION_SEND_MONEY = 117;
     public final static int OPTION_STOP_LIVE_LOCATION = 118;
     public final static int OPTION_BENCHGRAM_COPY_MESSAGE_ID = 119;
+    public final static int OPTION_BENCHGRAM_VIEW_EDIT_HISTORY = 120;
 
     private final static int[] allowedNotificationsDuringChatListAnimations = new int[]{
             NotificationCenter.messagesRead,
@@ -1729,6 +1730,7 @@ public class ChatActivity extends BaseFragment implements
 
     private final static int chat_menu_topic_create = 73;
     private final static int chat_menu_topics_panel = 75;
+    private final static int goto_first_message = 76;
 
     private final static int id_chat_compose_panel = 1000;
 
@@ -4002,6 +4004,8 @@ public class ChatActivity extends BaseFragment implements
                     if (currentUser != null && getParentActivity() != null) {
                         VoIPHelper.startCall(currentUser, id == video_call, userInfo != null && userInfo.video_calls_available, getParentActivity(), getMessagesController().getUserFull(currentUser.id), getAccountInstance());
                     }
+                } else if (id == goto_first_message) {
+                    scrollToMessageId(1, 0, true, 0, true, 0);
                 } else if (id == change_colors) {
                     showChatThemeBottomSheet();
                 } else if (id == topic_close) {
@@ -4424,6 +4428,9 @@ public class ChatActivity extends BaseFragment implements
             }
             if (currentUser != null && currentUser.self && getDialogId() != UserObject.VERIFY) {
                 headerItem.lazilyAddSubItem(add_shortcut, R.drawable.msg_home, LocaleController.getString(R.string.AddShortcut));
+            }
+            if (SharedSettings.benchGramGotoFirstMessage.get()) {
+                headerItem.lazilyAddSubItem(goto_first_message, R.drawable.iv_align_vert_top, LocaleController.getString(R.string.BenchGramGotoFirstMessage));
             }
             if (!isTopic && !ChatObject.isMonoForum(currentChat)) {
                 clearHistoryItem = headerItem.lazilyAddSubItem(clear_history, R.drawable.msg_clear,
@@ -12690,10 +12697,16 @@ public class ChatActivity extends BaseFragment implements
     }
 
     private boolean canSaveSelectedMessage(MessageObject messageObject) {
+        if (SharedSettings.benchGramSaveRestrictedMedia.get()) {
+            return true;
+        }
         return !isPeerNoForwards() && !(messageObject.messageOwner != null && messageObject.messageOwner.noforwards) && !messageObject.isRoundOnce() && !messageObject.isVoiceOnce();
     }
 
     private boolean hasSelectedNoforwardsMessage() {
+        if (SharedSettings.benchGramSaveRestrictedMedia.get()) {
+            return false;
+        }
         try {
             for (int i = 0; i < selectedMessagesIds.length; ++i) {
                 for (int j = 0; j < selectedMessagesIds[i].size(); ++j) {
@@ -31832,7 +31845,7 @@ public class ChatActivity extends BaseFragment implements
             allowPin = false;
         }
         allowPin = allowPin && message.getId() > 0 && (message.messageOwner.action == null || message.messageOwner.action instanceof TLRPC.TL_messageActionEmpty) && !message.isExpiredStory() && message.type != MessageObject.TYPE_STORY_MENTION;
-        boolean noforwards = isPeerNoForwards() || message.messageOwner.noforwards || getDialogId() == UserObject.VERIFY;
+        boolean noforwards = (!SharedSettings.benchGramSaveRestrictedMedia.get()) && (isPeerNoForwards() || message.messageOwner.noforwards || getDialogId() == UserObject.VERIFY);
         boolean noforwardsOrPaidMedia = noforwards || message.type == MessageObject.TYPE_PAID_MEDIA;
         boolean allowUnpin = message.getDialogId() != mergeDialogId && allowPin && (pinnedMessageObjects.containsKey(message.getId()) || groupedMessages != null && !groupedMessages.messages.isEmpty() && pinnedMessageObjects.containsKey(groupedMessages.messages.get(0).getId())) && !message.isExpiredStory();
         boolean allowEdit = message.canEditMessage(currentChat) && !chatActivityEnterView.hasAudioToSend() && message.getDialogId() != mergeDialogId && message.type != MessageObject.TYPE_STORY && message.type != MessageObject.TYPE_POLL;
@@ -34988,6 +35001,42 @@ public class ChatActivity extends BaseFragment implements
                     if (BulletinFactory.canShowBulletin(ChatActivity.this)) {
                         BulletinFactory.of(ChatActivity.this).createCopyBulletin(LocaleController.formatString(R.string.BenchGramMessageIdCopied, msgId)).show();
                     }
+                }
+                break;
+            }
+            case OPTION_BENCHGRAM_VIEW_EDIT_HISTORY: {
+                if (selectedObject != null && getParentActivity() != null) {
+                    long did = selectedObject.getDialogId();
+                    int mid = selectedObject.getId();
+                    getMessagesStorage().getBenchGramMessageEdits(did, mid, list -> {
+                        if (getParentActivity() == null) {
+                            return;
+                        }
+                        AlertDialog.Builder builder = new AlertDialog.Builder(getParentActivity(), getResourceProvider());
+                        builder.setTitle(LocaleController.getString(R.string.BenchGramEditHistoryTitle));
+                        if (list == null || list.isEmpty()) {
+                            builder.setMessage(LocaleController.getString(R.string.BenchGramNoEditHistory));
+                        } else {
+                            StringBuilder sb = new StringBuilder();
+                            for (int i = 0; i < list.size(); i++) {
+                                MessagesStorage.BenchGramEditHistoryEntry entry = list.get(i);
+                                String time = LocaleController.formatDateAudio(entry.editDate, true);
+                                if (i == 0) {
+                                    sb.append(LocaleController.formatString(R.string.BenchGramOriginalVersion, time));
+                                } else {
+                                    sb.append(LocaleController.formatString(R.string.BenchGramEditVersion, i, time));
+                                }
+                                sb.append("\n");
+                                sb.append(entry.text);
+                                if (i < list.size() - 1) {
+                                    sb.append("\n\n---\n\n");
+                                }
+                            }
+                            builder.setMessage(sb.toString());
+                        }
+                        builder.setPositiveButton(LocaleController.getString(R.string.OK), null);
+                        showDialog(builder.create());
+                    });
                 }
                 break;
             }
@@ -46512,7 +46561,7 @@ public class ChatActivity extends BaseFragment implements
             allowPin = false;
         }
         allowPin = allowPin && message.getId() > 0 && (message.messageOwner.action == null || message.messageOwner.action instanceof TLRPC.TL_messageActionEmpty) && !message.isExpiredStory() && message.type != MessageObject.TYPE_STORY_MENTION;
-        boolean noforwards = isPeerNoForwards() || message.messageOwner.noforwards || getDialogId() == UserObject.VERIFY;
+        boolean noforwards = (!SharedSettings.benchGramSaveRestrictedMedia.get()) && (isPeerNoForwards() || message.messageOwner.noforwards || getDialogId() == UserObject.VERIFY);
         boolean noforwardsOrPaidMedia = noforwards || message.type == MessageObject.TYPE_PAID_MEDIA;
         boolean allowUnpin = !isEphemeral && message.getDialogId() != mergeDialogId && allowPin && (pinnedMessageObjects.containsKey(message.getId()) || groupedMessages != null && !groupedMessages.messages.isEmpty() && pinnedMessageObjects.containsKey(groupedMessages.messages.get(0).getId())) && !message.isExpiredStory();
         boolean allowEdit = !isEphemeral && message.canEditMessage(currentChat) && !chatActivityEnterView.hasAudioToSend() && message.getDialogId() != mergeDialogId && message.type != MessageObject.TYPE_STORY && message.type != MessageObject.TYPE_POLL;
@@ -47141,6 +47190,11 @@ public class ChatActivity extends BaseFragment implements
             items.add(LocaleController.formatString(R.string.BenchGramCopyMessageId, R.string.BenchGramCopyMessageId) + " (" + selectedObject.getId() + ")");
             options.add(OPTION_BENCHGRAM_COPY_MESSAGE_ID);
             icons.add(R.drawable.msg_copy);
+            if (SharedSettings.benchGramMessageEditHistory.get() && (selectedObject.isEdited() || (selectedObject.messageOwner != null && selectedObject.messageOwner.edit_date > 0))) {
+                items.add(LocaleController.getString(R.string.BenchGramViewEditHistory));
+                options.add(OPTION_BENCHGRAM_VIEW_EDIT_HISTORY);
+                icons.add(R.drawable.msg_edit);
+            }
         }
     }
 
@@ -47786,6 +47840,9 @@ public class ChatActivity extends BaseFragment implements
     }
 
     public boolean isPeerNoForwards() {
+        if (SharedSettings.benchGramSaveRestrictedMedia.get()) {
+            return false;
+        }
         return currentChat != null ?
             getMessagesController().isChatNoForwards(currentChat) :
             getMessagesController().isUserNoForwards(userInfo);
