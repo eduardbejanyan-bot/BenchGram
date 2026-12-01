@@ -100,6 +100,41 @@ public final class SharedSettings {
     public static final BooleanSetting benchGramFastMode =
         BooleanSetting.of("benchgram_fast_mode", true);
 
+    public static final BooleanSetting benchGramQuickReplies =
+        BooleanSetting.of("benchgram_quick_replies", true);
+
+    public static java.util.LinkedHashMap<String, String> getBenchGramQuickReplies() {
+        java.util.LinkedHashMap<String, String> map = new java.util.LinkedHashMap<>();
+        try {
+            String json = SettingsPreferences.get().getString("benchgram_quick_replies_map", "[]");
+            org.json.JSONArray arr = new org.json.JSONArray(json);
+            for (int i = 0; i < arr.length(); i++) {
+                org.json.JSONObject obj = arr.optJSONObject(i);
+                if (obj != null) {
+                    String k = obj.optString("k", "");
+                    String v = obj.optString("v", "");
+                    if (!k.isEmpty() && !v.isEmpty()) {
+                        map.put(k, v);
+                    }
+                }
+            }
+        } catch (Exception ignore) {}
+        return map;
+    }
+
+    public static void saveBenchGramQuickReplies(java.util.LinkedHashMap<String, String> map) {
+        try {
+            org.json.JSONArray arr = new org.json.JSONArray();
+            for (java.util.Map.Entry<String, String> e : map.entrySet()) {
+                org.json.JSONObject obj = new org.json.JSONObject();
+                obj.put("k", e.getKey());
+                obj.put("v", e.getValue());
+                arr.put(obj);
+            }
+            SettingsPreferences.get().edit().putString("benchgram_quick_replies_map", arr.toString()).apply();
+        } catch (Exception ignore) {}
+    }
+
     private SharedSettings() {
     }
 }

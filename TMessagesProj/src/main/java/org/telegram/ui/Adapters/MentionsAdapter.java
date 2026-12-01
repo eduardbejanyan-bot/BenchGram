@@ -1590,6 +1590,35 @@ public class MentionsAdapter extends RecyclerListView.SelectionAdapter implement
                 quickRepliesQuery = null;
                 quickReplies = null;
             }
+            if (org.telegram.utils.settings.SharedSettings.benchGramQuickReplies.get() && parentFragment != null && !DialogObject.isEncryptedDialog(dialog_id) && parentFragment.getChatMode() == 0) {
+                java.util.LinkedHashMap<String, String> localMap = org.telegram.utils.settings.SharedSettings.getBenchGramQuickReplies();
+                if (!localMap.isEmpty()) {
+                    if (quickReplies == null) {
+                        quickReplies = new ArrayList<>();
+                    }
+                    quickRepliesQuery = command;
+                    final QuickRepliesController quickRepliesController = QuickRepliesController.getInstance(currentAccount);
+                    int localId = -1000;
+                    for (java.util.Map.Entry<String, String> entry : localMap.entrySet()) {
+                        String key = entry.getKey();
+                        String keyLower = key.toLowerCase();
+                        if (keyLower.startsWith(command) || AndroidUtilities.translitSafe(keyLower).startsWith(command)) {
+                            QuickRepliesController.QuickReply localReply = quickRepliesController.new QuickReply();
+                            localReply.id = localId--;
+                            localReply.name = key;
+                            localReply.local = true;
+                            localReply.localIds.add(localReply.id);
+                            TLRPC.TL_message tlMsg = new TLRPC.TL_message();
+                            tlMsg.id = localReply.id;
+                            tlMsg.dialog_id = dialog_id;
+                            tlMsg.message = entry.getValue();
+                            tlMsg.date = (int) (System.currentTimeMillis() / 1000);
+                            localReply.topMessage = new MessageObject(currentAccount, tlMsg, false, true);
+                            quickReplies.add(localReply);
+                        }
+                    }
+                }
+            }
             searchResultHashtags = null;
             stickers = null;
             searchResultUsernames = null;

@@ -35,6 +35,8 @@ public class BenchGramSettingsActivity extends UniversalFragment {
     private static final int ID_MENTION_ALL = 18;
     private static final int ID_HIDE_STORIES = 19;
     private static final int ID_FAST_MODE = 20;
+    private static final int ID_QUICK_REPLIES = 21;
+    private static final int ID_MANAGE_QUICK_REPLIES = 22;
 
     @Override
     protected boolean useSimpleActionBar() {
@@ -145,6 +147,12 @@ public class BenchGramSettingsActivity extends UniversalFragment {
         );
         items.add(UItem.asShadow(getString(R.string.BenchGramMentionAllInfo)));
         items.add(
+            UItem.asCheck(ID_QUICK_REPLIES, getString(R.string.BenchGramQuickReplies))
+                .setChecked(SharedSettings.benchGramQuickReplies.get())
+        );
+        items.add(UItem.asShadow(getString(R.string.BenchGramQuickRepliesInfo)));
+        items.add(UItem.asButton(ID_MANAGE_QUICK_REPLIES, getString(R.string.BenchGramManageQuickReplies)));
+        items.add(
             UItem.asCheck(ID_UNLIMITED_ACCOUNTS, getString(R.string.BenchGramUnlimitedAccounts))
                 .setChecked(SharedSettings.benchGramUnlimitedAccounts.get())
         );
@@ -229,7 +237,87 @@ public class BenchGramSettingsActivity extends UniversalFragment {
         } else if (item.id == ID_FAST_MODE) {
             SharedSettings.benchGramFastMode.toggle();
             listView.adapter.update(true);
+        } else if (item.id == ID_QUICK_REPLIES) {
+            SharedSettings.benchGramQuickReplies.toggle();
+            listView.adapter.update(true);
+        } else if (item.id == ID_MANAGE_QUICK_REPLIES) {
+            showQuickRepliesDialog();
         }
+    }
+
+    private void showQuickRepliesDialog() {
+        if (getParentActivity() == null) {
+            return;
+        }
+        java.util.LinkedHashMap<String, String> map = SharedSettings.getBenchGramQuickReplies();
+        org.telegram.ui.ActionBar.AlertDialog.Builder builder = new org.telegram.ui.ActionBar.AlertDialog.Builder(getParentActivity(), getResourceProvider());
+        builder.setTitle(getString(R.string.BenchGramManageQuickReplies));
+        if (map.isEmpty()) {
+            builder.setMessage(getString(R.string.BenchGramNoQuickReplies));
+        } else {
+            final java.util.ArrayList<String> keys = new java.util.ArrayList<>(map.keySet());
+            CharSequence[] rows = new CharSequence[keys.size()];
+            for (int i = 0; i < keys.size(); i++) {
+                String k = keys.get(i);
+                rows[i] = "/" + k + " — " + map.get(k);
+            }
+            builder.setItems(rows, (dialog, which) -> showEditQuickReplyDialog(keys.get(which), map.get(keys.get(which))));
+        }
+        builder.setPositiveButton(getString(R.string.BenchGramAddQuickReply), (dialog, which) -> showEditQuickReplyDialog(null, null));
+        builder.setNegativeButton(getString(R.string.Close), null);
+        showDialog(builder.create());
+    }
+
+    private void showEditQuickReplyDialog(String existingKey, String existingVal) {
+        if (getParentActivity() == null) {
+            return;
+        }
+        android.widget.LinearLayout layout = new android.widget.LinearLayout(getParentActivity());
+        layout.setOrientation(android.widget.LinearLayout.VERTICAL);
+        int pad = org.telegram.messenger.AndroidUtilities.dp(20);
+        layout.setPadding(pad, org.telegram.messenger.AndroidUtilities.dp(8), pad, 0);
+
+        android.widget.EditText keyEdit = new android.widget.EditText(getParentActivity());
+        keyEdit.setHint(getString(R.string.BenchGramQuickReplyShortcut));
+        keyEdit.setSingleLine(true);
+        if (existingKey != null) {
+            keyEdit.setText(existingKey);
+        }
+        layout.addView(keyEdit);
+
+        android.widget.EditText valEdit = new android.widget.EditText(getParentActivity());
+        valEdit.setHint(getString(R.string.BenchGramQuickReplyText));
+        if (existingVal != null) {
+            valEdit.setText(existingVal);
+        }
+        layout.addView(valEdit);
+
+        org.telegram.ui.ActionBar.AlertDialog.Builder builder = new org.telegram.ui.ActionBar.AlertDialog.Builder(getParentActivity(), getResourceProvider());
+        builder.setTitle(getString(existingKey == null ? R.string.BenchGramAddQuickReply : R.string.BenchGramManageQuickReplies));
+        builder.setView(layout);
+        builder.setPositiveButton(getString(R.string.Save), (dialog, which) -> {
+            String k = keyEdit.getText().toString().trim().replace("/", "").replace(" ", "");
+            String v = valEdit.getText().toString().trim();
+            if (!k.isEmpty() && !v.isEmpty()) {
+                java.util.LinkedHashMap<String, String> map = SharedSettings.getBenchGramQuickReplies();
+                if (existingKey != null && !existingKey.equals(k)) {
+                    map.remove(existingKey);
+                }
+                map.put(k, v);
+                SharedSettings.saveBenchGramQuickReplies(map);
+            }
+            showQuickRepliesDialog();
+        });
+        if (existingKey != null) {
+            builder.setNeutralButton(getString(R.string.Delete), (dialog, which) -> {
+                java.util.LinkedHashMap<String, String> map = SharedSettings.getBenchGramQuickReplies();
+                map.remove(existingKey);
+                SharedSettings.saveBenchGramQuickReplies(map);
+                showQuickRepliesDialog();
+            });
+        }
+        builder.setNegativeButton(getString(R.string.Cancel), null);
+        showDialog(builder.create());
     }
 
     @Override

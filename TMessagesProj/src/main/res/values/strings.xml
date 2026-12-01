@@ -46,7 +46,14 @@
     <string name="BenchGramOriginalVersion">Original version (%s):</string>
     <string name="BenchGramEditVersion">Edit #%1$d (%2$s):</string>
     <string name="BenchGramUnlimitedAccounts">Unlimited Accounts</string>
-    <string name="BenchGramUnlimitedAccountsInfo">Allow adding up to 10 Telegram accounts without Premium.</string>
+    <string name="BenchGramUnlimitedAccountsInfo">Allow adding up to 5 Telegram accounts without Premium.</string>
+    <string name="BenchGramQuickReplies">Quick Replies via /</string>
+    <string name="BenchGramQuickRepliesInfo">Use /shortcut quick replies in any chat without Telegram Premium.</string>
+    <string name="BenchGramManageQuickReplies">Manage Quick Replies</string>
+    <string name="BenchGramAddQuickReply">Add Quick Reply</string>
+    <string name="BenchGramQuickReplyShortcut">Shortcut (without /)</string>
+    <string name="BenchGramQuickReplyText">Reply text</string>
+    <string name="BenchGramNoQuickReplies">No quick replies yet. Tap Add to create one.</string>
     <string name="BenchGramUnlimitedPins">Unlimited Pinned Chats</string>
     <string name="BenchGramUnlimitedPinsInfo">Pin more than 5 chats locally in your main chat list.</string>
     <string name="BenchGramShowSeconds">Show Seconds in Time</string>

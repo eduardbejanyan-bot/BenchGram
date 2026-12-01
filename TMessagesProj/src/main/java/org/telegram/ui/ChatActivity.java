@@ -7359,6 +7359,18 @@ public class ChatActivity extends BaseFragment implements
                 return;
             }
             if (object instanceof QuickRepliesController.QuickReply) {
+                QuickRepliesController.QuickReply qr = (QuickRepliesController.QuickReply) object;
+                if (qr.local && qr.topMessage != null && qr.topMessage.messageOwner != null && !TextUtils.isEmpty(qr.topMessage.messageOwner.message)) {
+                    String replyText = qr.topMessage.messageOwner.message;
+                    SendMessagesHelper.SendMessageParams params = SendMessagesHelper.SendMessageParams.of(replyText, dialog_id, replyingMessageObject, getThreadMessage(), null, true, null, null, null, true, 0, 0, null, false);
+                    params.sendMessageChatArguments = getMessageChatSendParams();
+                    SendMessagesHelper.getInstance(currentAccount).sendMessage(params);
+                    afterMessageSend();
+                    if (chatActivityEnterView != null) {
+                        chatActivityEnterView.setFieldText(null);
+                    }
+                    return;
+                }
                 if (!getUserConfig().isPremium()) {
                     showDialog(new PremiumFeatureBottomSheet(this, getContext(), currentAccount, true, PremiumPreviewFragment.PREMIUM_FEATURE_BUSINESS_QUICK_REPLIES, false, null));
                     return;

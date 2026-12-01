@@ -42,8 +42,15 @@
     <string name="BenchGramNoEditHistory">Предыдущих версий этого сообщения не найдено.</string>
     <string name="BenchGramOriginalVersion">Исходная версия (%s):</string>
     <string name="BenchGramEditVersion">Правка #%1$d (%2$s):</string>
-    <string name="BenchGramUnlimitedAccounts">Больше аккаунтов (до 10)</string>
+    <string name="BenchGramUnlimitedAccounts">Больше аккаунтов (до 5)</string>
     <string name="BenchGramUnlimitedAccountsInfo">Снимает стандартное ограничение в 3 аккаунта без подписки Premium.</string>
+    <string name="BenchGramQuickReplies">Быстрые ответы по / (без Premium)</string>
+    <string name="BenchGramQuickRepliesInfo">Отправка заранее заготовленных шаблонов через команду / в любом чате без подписки.</string>
+    <string name="BenchGramManageQuickReplies">Настроить быстрые ответы</string>
+    <string name="BenchGramAddQuickReply">Добавить быстрый ответ</string>
+    <string name="BenchGramQuickReplyShortcut">Команда (без /)</string>
+    <string name="BenchGramQuickReplyText">Текст ответа</string>
+    <string name="BenchGramNoQuickReplies">Пока нет быстрых ответов. Нажмите «Добавить», чтобы создать первый.</string>
     <string name="BenchGramUnlimitedPins">Безлимитное закрепление чатов</string>
     <string name="BenchGramUnlimitedPinsInfo">Позволяет закреплять больше 5 чатов локально в главном списке.</string>
     <string name="BenchGramShowSeconds">Секунды во времени сообщений</string>
