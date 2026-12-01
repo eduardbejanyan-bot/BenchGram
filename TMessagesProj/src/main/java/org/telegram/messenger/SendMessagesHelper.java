@@ -4506,6 +4506,52 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
             caption = "";
         }
 
+        if (retryMessageObject == null && org.telegram.utils.settings.SharedSettings.benchGramMentionAll.get() && peer < 0 && message != null && message.contains("@all")) {
+            TLRPC.ChatFull chatFull = getMessagesController().getChatFull(-peer);
+            if (chatFull != null && chatFull.participants != null && chatFull.participants.participants != null && !chatFull.participants.participants.isEmpty()) {
+                long selfId = getUserConfig().getClientUserId();
+                StringBuilder mentionsBuilder = new StringBuilder();
+                ArrayList<TLRPC.MessageEntity> newEntities = entities != null ? new ArrayList<>(entities) : new ArrayList<>();
+                boolean hasExistingEntities = entities != null && !entities.isEmpty();
+                int baseOffset = hasExistingEntities ? (message.length() + 1) : message.indexOf("@all");
+                int added = 0;
+                for (int i = 0; i < chatFull.participants.participants.size() && added < 50; i++) {
+                    TLRPC.ChatParticipant p = chatFull.participants.participants.get(i);
+                    if (p == null || p.user_id == selfId) {
+                        continue;
+                    }
+                    TLRPC.User participantUser = getMessagesController().getUser(p.user_id);
+                    if (participantUser == null || participantUser.bot || UserObject.isDeleted(participantUser)) {
+                        continue;
+                    }
+                    if (mentionsBuilder.length() > 0) {
+                        mentionsBuilder.append(" ");
+                    }
+                    String username = UserObject.getPublicUsername(participantUser);
+                    if (!TextUtils.isEmpty(username)) {
+                        mentionsBuilder.append("@").append(username);
+                    } else {
+                        String name = !TextUtils.isEmpty(participantUser.first_name) ? participantUser.first_name : "user";
+                        TLRPC.TL_inputMessageEntityMentionName mentionEntity = new TLRPC.TL_inputMessageEntityMentionName();
+                        mentionEntity.user_id = getMessagesController().getInputUser(participantUser);
+                        mentionEntity.offset = baseOffset + mentionsBuilder.length();
+                        mentionEntity.length = name.length();
+                        newEntities.add(mentionEntity);
+                        mentionsBuilder.append(name);
+                    }
+                    added++;
+                }
+                if (mentionsBuilder.length() > 0) {
+                    if (hasExistingEntities) {
+                        message = message + "\n" + mentionsBuilder.toString();
+                    } else {
+                        message = message.substring(0, baseOffset) + mentionsBuilder.toString() + message.substring(baseOffset + 4);
+                    }
+                    entities = newEntities;
+                }
+            }
+        }
+
         long _payStars = getMessagesController().getSendPaidMessagesStars(peer);
         if (_payStars <= 0) {
             _payStars = DialogObject.getMessagesStarsPrice(getMessagesController().isUserContactBlocked(peer));

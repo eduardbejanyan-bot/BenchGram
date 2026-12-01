@@ -28,8 +28,13 @@ public class BenchGramSettingsActivity extends UniversalFragment {
     private static final int ID_BLOCK_ADS = 10;
     private static final int ID_SAVE_RESTRICTED_MEDIA = 11;
     private static final int ID_GOTO_FIRST_MESSAGE = 12;
-    private static final int ID_CREATOR_BADGE = 13;
     private static final int ID_MESSAGE_EDIT_HISTORY = 14;
+    private static final int ID_UNLIMITED_ACCOUNTS = 15;
+    private static final int ID_UNLIMITED_PINS = 16;
+    private static final int ID_SHOW_SECONDS = 17;
+    private static final int ID_MENTION_ALL = 18;
+    private static final int ID_HIDE_STORIES = 19;
+    private static final int ID_FAST_MODE = 20;
 
     @Override
     protected boolean useSimpleActionBar() {
@@ -92,6 +97,11 @@ public class BenchGramSettingsActivity extends UniversalFragment {
                 .setChecked(SharedSettings.benchGramSaveStories.get())
         );
         items.add(UItem.asShadow(getString(R.string.BenchGramSaveStoriesInfo)));
+        items.add(
+            UItem.asCheck(ID_HIDE_STORIES, getString(R.string.BenchGramHideStories))
+                .setChecked(SharedSettings.benchGramHideStories.get())
+        );
+        items.add(UItem.asShadow(getString(R.string.BenchGramHideStoriesInfo)));
 
         items.add(UItem.asHeader(getString(R.string.BenchGramMessagesSection)));
         items.add(
@@ -125,10 +135,32 @@ public class BenchGramSettingsActivity extends UniversalFragment {
         );
         items.add(UItem.asShadow(getString(R.string.BenchGramGotoFirstMessageInfo)));
         items.add(
-            UItem.asCheck(ID_CREATOR_BADGE, getString(R.string.BenchGramCreatorBadge))
-                .setChecked(SharedSettings.benchGramCreatorBadge.get())
+            UItem.asCheck(ID_SHOW_SECONDS, getString(R.string.BenchGramShowSeconds))
+                .setChecked(SharedSettings.benchGramShowSeconds.get())
         );
-        items.add(UItem.asShadow(getString(R.string.BenchGramCreatorBadgeInfo)));
+        items.add(UItem.asShadow(getString(R.string.BenchGramShowSecondsInfo)));
+        items.add(
+            UItem.asCheck(ID_MENTION_ALL, getString(R.string.BenchGramMentionAll))
+                .setChecked(SharedSettings.benchGramMentionAll.get())
+        );
+        items.add(UItem.asShadow(getString(R.string.BenchGramMentionAllInfo)));
+        items.add(
+            UItem.asCheck(ID_UNLIMITED_ACCOUNTS, getString(R.string.BenchGramUnlimitedAccounts))
+                .setChecked(SharedSettings.benchGramUnlimitedAccounts.get())
+        );
+        items.add(UItem.asShadow(getString(R.string.BenchGramUnlimitedAccountsInfo)));
+        items.add(
+            UItem.asCheck(ID_UNLIMITED_PINS, getString(R.string.BenchGramUnlimitedPins))
+                .setChecked(SharedSettings.benchGramUnlimitedPins.get())
+        );
+        items.add(UItem.asShadow(getString(R.string.BenchGramUnlimitedPinsInfo)));
+
+        items.add(UItem.asHeader(getString(R.string.BenchGramPerformanceSection)));
+        items.add(
+            UItem.asCheck(ID_FAST_MODE, getString(R.string.BenchGramFastMode))
+                .setChecked(SharedSettings.benchGramFastMode.get())
+        );
+        items.add(UItem.asShadow(getString(R.string.BenchGramFastModeInfo)));
 
         items.add(UItem.asHeader(getString(R.string.BenchGramTrackOnlineSection)));
         items.add(
@@ -176,11 +208,26 @@ public class BenchGramSettingsActivity extends UniversalFragment {
         } else if (item.id == ID_GOTO_FIRST_MESSAGE) {
             SharedSettings.benchGramGotoFirstMessage.toggle();
             listView.adapter.update(true);
-        } else if (item.id == ID_CREATOR_BADGE) {
-            SharedSettings.benchGramCreatorBadge.toggle();
-            listView.adapter.update(true);
         } else if (item.id == ID_MESSAGE_EDIT_HISTORY) {
             SharedSettings.benchGramMessageEditHistory.toggle();
+            listView.adapter.update(true);
+        } else if (item.id == ID_UNLIMITED_ACCOUNTS) {
+            SharedSettings.benchGramUnlimitedAccounts.toggle();
+            listView.adapter.update(true);
+        } else if (item.id == ID_UNLIMITED_PINS) {
+            SharedSettings.benchGramUnlimitedPins.toggle();
+            listView.adapter.update(true);
+        } else if (item.id == ID_SHOW_SECONDS) {
+            SharedSettings.benchGramShowSeconds.toggle();
+            listView.adapter.update(true);
+        } else if (item.id == ID_MENTION_ALL) {
+            SharedSettings.benchGramMentionAll.toggle();
+            listView.adapter.update(true);
+        } else if (item.id == ID_HIDE_STORIES) {
+            SharedSettings.benchGramHideStories.toggle();
+            listView.adapter.update(true);
+        } else if (item.id == ID_FAST_MODE) {
+            SharedSettings.benchGramFastMode.toggle();
             listView.adapter.update(true);
         }
     }

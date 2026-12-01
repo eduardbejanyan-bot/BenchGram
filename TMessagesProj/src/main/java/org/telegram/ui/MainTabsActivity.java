@@ -652,7 +652,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
                         }
                     }
                 }
-                if (!UserConfig.hasPremiumOnAccounts()) {
+                if (!UserConfig.hasPremiumOnAccounts() && !org.telegram.utils.settings.SharedSettings.benchGramUnlimitedAccounts.get()) {
                     freeAccounts -= (UserConfig.MAX_ACCOUNT_COUNT - UserConfig.MAX_ACCOUNT_DEFAULT_COUNT);
                 }
                 if (freeAccounts > 0 && availableAccount != null) {

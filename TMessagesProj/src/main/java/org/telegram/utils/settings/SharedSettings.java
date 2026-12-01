@@ -79,11 +79,26 @@ public final class SharedSettings {
     public static final BooleanSetting benchGramGotoFirstMessage =
         BooleanSetting.of("benchgram_goto_first_message", true);
 
-    public static final BooleanSetting benchGramCreatorBadge =
-        BooleanSetting.of("benchgram_creator_badge", true);
-
     public static final BooleanSetting benchGramMessageEditHistory =
         BooleanSetting.of("benchgram_message_edit_history", true);
+
+    public static final BooleanSetting benchGramUnlimitedAccounts =
+        BooleanSetting.of("benchgram_unlimited_accounts", true);
+
+    public static final BooleanSetting benchGramUnlimitedPins =
+        BooleanSetting.of("benchgram_unlimited_pins", true);
+
+    public static final BooleanSetting benchGramShowSeconds =
+        BooleanSetting.of("benchgram_show_seconds", true);
+
+    public static final BooleanSetting benchGramMentionAll =
+        BooleanSetting.of("benchgram_mention_all", true);
+
+    public static final BooleanSetting benchGramHideStories =
+        BooleanSetting.of("benchgram_hide_stories", false);
+
+    public static final BooleanSetting benchGramFastMode =
+        BooleanSetting.of("benchgram_fast_mode", true);
 
     private SharedSettings() {
     }

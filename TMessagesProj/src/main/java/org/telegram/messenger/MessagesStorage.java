@@ -15907,6 +15907,17 @@ public class MessagesStorage extends BaseController {
             SQLiteCursor cursor = null;
             SQLitePreparedStatement state = null;
             try {
+                database.executeFast("CREATE TABLE IF NOT EXISTS benchgram_edit_history(uid INTEGER, mid INTEGER, date INTEGER, text TEXT)").stepThis().dispose();
+                database.executeFast("CREATE INDEX IF NOT EXISTS benchgram_edit_history_idx ON benchgram_edit_history(uid, mid)").stepThis().dispose();
+                SQLiteCursor countCursor = database.queryFinalized("SELECT COUNT(*) FROM benchgram_edit_history WHERE uid = " + dialogId + " AND mid = " + messageId);
+                int count = 0;
+                if (countCursor.next()) {
+                    count = countCursor.intValue(0);
+                }
+                countCursor.dispose();
+                if (count > 0) {
+                    return;
+                }
                 cursor = database.queryFinalized("SELECT data FROM messages_v2 WHERE uid = " + dialogId + " AND mid = " + messageId);
                 if (cursor.next()) {
                     NativeByteBuffer data = cursor.byteBufferValue(0);
@@ -15914,22 +15925,13 @@ public class MessagesStorage extends BaseController {
                         TLRPC.Message oldMsg = TLRPC.Message.TLdeserialize(data, data.readInt32(false), false);
                         data.reuse();
                         if (oldMsg != null && !TextUtils.isEmpty(oldMsg.message)) {
-                            database.executeFast("CREATE TABLE IF NOT EXISTS benchgram_edit_history(uid INTEGER, mid INTEGER, date INTEGER, text TEXT)").stepThis().dispose();
-                            SQLiteCursor countCursor = database.queryFinalized("SELECT COUNT(*) FROM benchgram_edit_history WHERE uid = " + dialogId + " AND mid = " + messageId);
-                            int count = 0;
-                            if (countCursor.next()) {
-                                count = countCursor.intValue(0);
-                            }
-                            countCursor.dispose();
-                            if (count == 0) {
-                                state = database.executeFast("INSERT INTO benchgram_edit_history VALUES(?, ?, ?, ?)");
-                                state.requery();
-                                state.bindLong(1, dialogId);
-                                state.bindInteger(2, messageId);
-                                state.bindInteger(3, oldMsg.date);
-                                state.bindString(4, oldMsg.message);
-                                state.step();
-                            }
+                            state = database.executeFast("INSERT INTO benchgram_edit_history VALUES(?, ?, ?, ?)");
+                            state.requery();
+                            state.bindLong(1, dialogId);
+                            state.bindInteger(2, messageId);
+                            state.bindInteger(3, oldMsg.date);
+                            state.bindString(4, oldMsg.message);
+                            state.step();
                         }
                     }
                 }
