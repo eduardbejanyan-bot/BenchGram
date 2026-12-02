@@ -60,6 +60,9 @@
     <string name="BenchGramHideStories">Скрыть истории на главном экране</string>
     <string name="BenchGramHideStoriesInfo">Убирает верхнюю панель историй из списка чатов для чистого и быстрого интерфейса.</string>
     <string name="BenchGramPerformanceSection">Быстродействие и оптимизация</string>
+    <string name="BenchGramAccountsSection">Аккаунты и список чатов</string>
+    <string name="BenchGramSectionsHeader">Разделы настроек</string>
+    <string name="BenchGramSectionsInfo">Выберите нужный раздел для настройки приватности, чатов, историй и скорости работы BenchGram.</string>
     <string name="BenchGramFastMode">Режим максимальной скорости</string>
     <string name="BenchGramFastModeInfo">Ускоряет переходы и анимации, отключает фоновую отправку логов и ускоряет загрузку.</string>
     <string name="LanguageName">Русский</string>

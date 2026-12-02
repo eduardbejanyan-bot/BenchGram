@@ -9803,7 +9803,6 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             } else {
                 clearItem.setVisibility(View.VISIBLE);
                 if (canClearCacheCount != 0) {
-                    clearItem.setText(LocaleController.getString(R.string.ClearHistoryCache));
                 } else {
                     clearItem.setText(LocaleController.getString(R.string.ClearHistory));
                 }

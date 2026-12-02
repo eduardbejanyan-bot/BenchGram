@@ -63,6 +63,9 @@
     <string name="BenchGramHideStories">Hide Stories on Main Screen</string>
     <string name="BenchGramHideStoriesInfo">Hide the top stories bar from the chat list for a cleaner and faster interface.</string>
     <string name="BenchGramPerformanceSection">Performance &amp; Speed</string>
+    <string name="BenchGramAccountsSection">Accounts &amp; Chat List</string>
+    <string name="BenchGramSectionsHeader">Categories</string>
+    <string name="BenchGramSectionsInfo">Select a category to configure BenchGram privacy, chats, stories, and performance.</string>
     <string name="BenchGramFastMode">Fast Performance Mode</string>
     <string name="BenchGramFastModeInfo">Speed up screen transitions, disable background telemetry logs and optimize loading.</string>
     <string name="LanguageName">English</string>
