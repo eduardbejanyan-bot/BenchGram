@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BenchGram — Приватный и быстрый клиент Telegram для Android</title>
+  <meta name="description" content="BenchGram — модифицированный клиент Telegram для Android с режимом невидимки, сохранением удаленных сообщений и историй, историей правок, быстрыми ответами и отключением рекламы." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #070b14;
+      --surface: rgba(17, 25, 42, 0.72);
+      --surface-hover: rgba(25, 36, 60, 0.88);
+      --border: rgba(255, 255, 255, 0.08);
+      --border-accent: rgba(42, 171, 238, 0.35);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #2aabee;
+      --accent-2: #6366f1;
+      --green: #22c55e;
+      --radius: 20px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* Ambient background glow */
+    .bg-glow {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: -1;
+      background:
+        radial-gradient(circle at 18% 12%, rgba(42, 171, 238, 0.16), transparent 38%),
+        radial-gradient(circle at 82% 22%, rgba(99, 102, 241, 0.15), transparent 40%),
+        radial-gradient(circle at 50% 85%, rgba(42, 171, 238, 0.09), transparent 45%);
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Navbar */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      background: rgba(7, 11, 20, 0.75);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 68px;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 800;
+      font-size: 1.2rem;
+      letter-spacing: -0.02em;
+      color: #fff;
+      text-decoration: none;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: grid;
+      place-items: center;
+      box-shadow: 0 6px 20px rgba(42, 171, 238, 0.35);
+      font-size: 1.15rem;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.94rem;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover {
+      color: #fff;
+    }
+
+    .nav-cta {
+      padding: 9px 18px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff !important;
+      font-weight: 600 !important;
+      font-size: 0.9rem !important;
+      box-shadow: 0 4px 16px rgba(42, 171, 238, 0.3);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .nav-cta:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 22px rgba(42, 171, 238, 0.45);
+    }
+
+    /* Hero */
+    .hero {
+      padding: 84px 0 64px;
+      text-align: center;
+    }
+
+    .version-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(42, 171, 238, 0.12);
+      border: 1px solid var(--border-accent);
+      color: #7dd3fc;
+      font-size: 0.84rem;
+      font-weight: 600;
+      margin-bottom: 24px;
+    }
+
+    .version-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 10px var(--green);
+    }
+
+    .hero h1 {
+      font-size: clamp(2.4rem, 5.5vw, 4.2rem);
+      font-weight: 800;
+      line-height: 1.08;
+      letter-spacing: -0.035em;
+      margin-bottom: 20px;
+      background: linear-gradient(180deg, #ffffff 30%, #94a3b8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero p {
+      max-width: 660px;
+      margin: 0 auto 36px;
+      color: var(--muted);
+      font-size: clamp(1rem, 2vw, 1.18rem);
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 15px 28px;
+      border-radius: 14px;
+      font-weight: 600;
+      font-size: 1rem;
+      text-decoration: none;
+      transition: transform 0.2s, box-shadow 0.2s, background 0.2s;
+      cursor: pointer;
+      border: none;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff;
+      box-shadow: 0 10px 30px rgba(42, 171, 238, 0.35);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 36px rgba(42, 171, 238, 0.48);
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface-hover);
+      border-color: rgba(255, 255, 255, 0.18);
+      transform: translateY(-2px);
+    }
+
+    .build-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 18px;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .build-meta span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Section */
+    section {
+      padding: 56px 0;
+    }
+
+    .section-head {
+      text-align: center;
+      margin-bottom: 38px;
+    }
+
+    .section-head h2 {
+      font-size: clamp(1.7rem, 3.2vw, 2.35rem);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      margin-bottom: 10px;
+    }
+
+    .section-head p {
+      color: var(--muted);
+      max-width: 580px;
+      margin: 0 auto;
+    }
+
+    /* Filter tabs */
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 32px;
+    }
+
+    .tab-btn {
+      padding: 9px 18px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .tab-btn:hover {
+      color: #fff;
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .tab-btn.active {
+      background: rgba(42, 171, 238, 0.16);
+      border-color: var(--accent);
+      color: #7dd3fc;
+    }
+
+    /* Feature Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      backdrop-filter: blur(12px);
+      transition: transform 0.22s, border-color 0.22s, background 0.22s;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      border-color: var(--border-accent);
+      background: var(--surface-hover);
+    }
+
+    .card-badge {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(42, 171, 238, 0.14);
+      color: #7dd3fc;
+      margin-bottom: 14px;
+    }
+
+    .card h3 {
+      font-size: 1.12rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: #fff;
+    }
+
+    .card p {
+      font-size: 0.93rem;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    /* Install Steps */
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 18px;
+    }
+
+    .step-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 26px;
+    }
+
+    .step-num {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      margin-bottom: 14px;
+    }
+
+    .step-card h3 {
+      font-size: 1.08rem;
+      margin-bottom: 8px;
+    }
+
+    .step-card p {
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    /* Download Box */
+    .download-box {
+      background: linear-gradient(135deg, rgba(42, 171, 238, 0.14), rgba(99, 102, 241, 0.14));
+      border: 1px solid var(--border-accent);
+      border-radius: 26px;
+      padding: 42px 28px;
+      text-align: center;
+    }
+
+    .download-box h2 {
+      font-size: clamp(1.6rem, 3vw, 2.2rem);
+      margin-bottom: 10px;
+    }
+
+    .download-box p {
+      color: var(--muted);
+      max-width: 560px;
+      margin: 0 auto 26px;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 30px 0;
+      margin-top: 40px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    footer a {
+      color: #7dd3fc;
+      text-decoration: none;
+    }
+
+    @media (max-width: 720px) {
+      .nav-links {
+        display: none;
+      }
+      .hero {
+        padding: 56px 0 40px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-glow"></div>
+
+  <header>
+    <div class="container nav">
+      <a href="#" class="brand">
+        <div class="brand-icon">⚡</div>
+        <span>BenchGram</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#features">Возможности</a>
+        <a href="#install">Установка</a>
+        <a href="https://github.com/eduardbejanyan-bot/BenchGram" target="_blank" rel="noopener">GitHub</a>
+        <a href="#download" class="nav-cta">Скачать APK</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <div class="version-pill">
+          <span class="version-dot"></span>
+          <span>Android • Сборка #46820473778 (82f46d1)</span>
+        </div>
+        <h1>BenchGram для Android</h1>
+        <p>
+          Мощный клиент на базе официального Telegram с полной приватностью, сохранением удаленных сообщений и историй, быстрыми ответами без Premium и ускоренным интерфейсом.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="https://github.com/eduardbejanyan-bot/BenchGram/releases/download/v1.0-46820473778/BenchGram.apk">
+            ⬇ Скачать BenchGram APK
+          </a>
+          <a class="btn btn-secondary" href="https://github.com/eduardbejanyan-bot/BenchGram/actions/runs/46820473778" target="_blank" rel="noopener">
+            🔗 Сборка на GitHub Actions
+          </a>
+        </div>
+        <div class="build-meta">
+          <span>📱 Android 6.0+ (arm64 / armv7 / x86)</span>
+          <span>📦 Размер: ~118 МБ</span>
+          <span>🇷🇺 Полностью на русском языке</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="features">
+      <div class="container">
+        <div class="section-head">
+          <h2>Все функции BenchGram</h2>
+          <p>Каждая функция имеет отдельный переключатель в разделе «Настройки BenchGram»</p>
+        </div>
+
+        <div class="tabs">
+          <button class="tab-btn active" data-filter="all">Все (17)</button>
+          <button class="tab-btn" data-filter="ghost">Режим невидимки</button>
+          <button class="tab-btn" data-filter="stories">Истории</button>
+          <button class="tab-btn" data-filter="messages">Сообщения и чаты</button>
+          <button class="tab-btn" data-filter="system">Аккаунты и скорость</button>
+        </div>
+
+        <div class="grid" id="feature-grid">
+          <div class="card" data-cat="ghost">
+            <span class="card-badge">Невидимка</span>
+            <h3>Чтение без галочек</h3>
+            <p>Открывайте любые чаты и читайте сообщения, не отправляя отчет о прочтении собеседнику.</p>
+          </div>
+          <div class="card" data-cat="ghost">
+            <span class="card-badge">Невидимка</span>
+            <h3>Скрытное прослушивание ГС и кружков</h3>
+            <p>Слушайте голосовые и смотрите кружки так, чтобы зеленая точка не исчезала и собеседник ничего не узнал.</p>
+          </div>
+          <div class="card" data-cat="ghost">
+            <span class="card-badge">Невидимка</span>
+            <h3>Скрытие статуса «печатает»</h3>
+            <p>Отключает отправку уведомлений о наборе текста, записи голосового или видеосообщения.</p>
+          </div>
+          <div class="card" data-cat="ghost">
+            <span class="card-badge">Невидимка</span>
+            <h3>Невидимый статус «В сети»</h3>
+            <p>Не отправляет статус онлайн на серверы Telegram, пока вы пользуетесь приложением.</p>
+          </div>
+
+          <div class="card" data-cat="stories">
+            <span class="card-badge">Истории</span>
+            <h3>Анонимный просмотр историй</h3>
+            <p>Смотрите чужие истории полностью незаметно — вы не появитесь в списке просмотров.</p>
+          </div>
+          <div class="card" data-cat="stories">
+            <span class="card-badge">Истории</span>
+            <h3>Сохранение любых историй</h3>
+            <p>Скачивайте фото и видео из историй (даже личных и из закрытых каналов) и делайте скриншоты.</p>
+          </div>
+          <div class="card" data-cat="stories">
+            <span class="card-badge">Истории</span>
+            <h3>Скрыть истории на главном экране</h3>
+            <p>Убирает верхнюю панель историй из списка чатов для чистого и быстрого интерфейса.</p>
+          </div>
+
+          <div class="card" data-cat="messages">
+            <span class="card-badge">Сообщения</span>
+            <h3>Сохранение удаленных (Anti-Delete)</h3>
+            <p>Сообщения, удаленные собеседниками, остаются в вашей истории с пометкой «удалено».</p>
+          </div>
+          <div class="card" data-cat="messages">
+            <span class="card-badge">Сообщения</span>
+            <h3>История редактирования</h3>
+            <p>Сохраняет предыдущие версии измененных сообщений — можно посмотреть в меню сообщения.</p>
+          </div>
+          <div class="card" data-cat="messages">
+            <span class="card-badge">Сообщения</span>
+            <h3>Самоуничтожающиеся медиа</h3>
+            <p>Сохраняет одноразовые фото, видео, ГС и кружки после просмотра и разрешает скриншоты.</p>
+          </div>
+          <div class="card" data-cat="messages">
+            <span class="card-badge">Сообщения</span>
+            <h3>Сохранение запрещенных медиа</h3>
+            <p>Обходит запрет на сохранение и копирование в закрытых каналах и чатах.</p>
+          </div>
+          <div class="card" data-cat="messages">
+            <span class="card-badge">Сообщения</span>
+            <h3>Быстрые ответы по / (без Premium)</h3>
+            <p>Создавайте собственные шаблоны и отправляйте их через «/команда» в любом чате без подписки.</p>
+          </div>
+          <div class="card" data-cat="messages">
+            <span class="card-badge">Сообщения</span>
+            <h3>Отключение рекламы в каналах</h3>
+            <p>Полностью скрывает официальные спонсорские рекламные посты Telegram в публичных каналах.</p>
+          </div>
+          <div class="card" data-cat="messages">
+            <span class="card-badge">Сообщения</span>
+            <h3>Секунды, @all и 1-е сообщение</h3>
+            <p>Точное время с секундами (14:32:05), быстрый тег участников @all в группах и переход к первому сообщению чата.</p>
+          </div>
+
+          <div class="card" data-cat="system">
+            <span class="card-badge">Профиль и чаты</span>
+            <h3>Точный ID и дата регистрации</h3>
+            <p>Показывает ID пользователя/чата и примерную дату регистрации прямо в профиле + ID любого сообщения.</p>
+          </div>
+          <div class="card" data-cat="system">
+            <span class="card-badge">Система</span>
+            <h3>До 5 аккаунтов и безлимит закрепов</h3>
+            <p>Добавляйте до 5 аккаунтов и закрепляйте больше 5 чатов локально без Telegram Premium.</p>
+          </div>
+          <div class="card" data-cat="system">
+            <span class="card-badge">Скорость</span>
+            <h3>Трекер онлайна и быстрый режим</h3>
+            <p>Запоминает время последней активности контакта, ускоряет анимации и отключает фоновую телеметрию.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="install">
+      <div class="container">
+        <div class="section-head">
+          <h2>Как установить BenchGram</h2>
+          <p>Установка занимает меньше минуты</p>
+        </div>
+        <div class="steps-grid">
+          <div class="step-card">
+            <div class="step-num">1</div>
+            <h3>Скачайте APK-файл</h3>
+            <p>Нажмите кнопку «Скачать BenchGram APK» выше — файл сохранится в папку «Загрузки» на вашем смартфоне.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">2</div>
+            <h3>Разрешите установку</h3>
+            <p>Откройте скачанный файл и разрешите установку приложений из этого источника в настройках Android.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">3</div>
+            <h3>Войдите и настройте</h3>
+            <p>Авторизуйтесь в своем аккаунте Telegram и откройте «Настройки BenchGram», чтобы включить нужные функции.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="download">
+      <div class="container">
+        <div class="download-box">
+          <h2>Готовы попробовать BenchGram?</h2>
+          <p>Актуальная проверенная сборка #46820473778 (коммит 82f46d1) готова к установке на Android.</p>
+          <div class="hero-actions" style="margin-bottom: 0;">
+            <a class="btn btn-primary" href="https://github.com/eduardbejanyan-bot/BenchGram/releases/download/v1.0-46820473778/BenchGram.apk">
+              ⬇ Скачать BenchGram.apk
+            </a>
+            <a class="btn btn-secondary" href="https://github.com/eduardbejanyan-bot/BenchGram/releases/tag/v1.0-46820473778" target="_blank" rel="noopener">
+              Страница релиза
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>BenchGram © 2026 • Исходный код на <a href="https://github.com/eduardbejanyan-bot/BenchGram" target="_blank" rel="noopener">GitHub</a></p>
+    </div>
+  </footer>
+
+  <script>
+    const buttons = document.querySelectorAll('.tab-btn');
+    const cards = document.querySelectorAll('#feature-grid .card');
+    buttons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        buttons.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const filter = btn.dataset.filter;
+        cards.forEach(card => {
+          card.style.display = (filter === 'all' || card.dataset.cat === filter) ? 'block' : 'none';
+        });
+      });
+    });
+  </script>
+</body>
+</html>
