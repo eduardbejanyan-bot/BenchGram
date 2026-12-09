@@ -270,6 +270,7 @@ public class ApplicationLoader extends Application {
         }
 
         MediaController.getInstance();
+        org.telegram.utils.BenchGramAutoSender.start();
         for (int a = 0; a < UserConfig.MAX_ACCOUNT_COUNT; a++) { //TODO improve account
             ContactsController.getInstance(a).checkAppAccount();
             DownloadController.getInstance(a);
