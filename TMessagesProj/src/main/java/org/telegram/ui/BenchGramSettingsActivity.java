@@ -52,6 +52,9 @@ public class BenchGramSettingsActivity extends UniversalFragment {
     private static final int ID_FAST_MODE = 20;
     private static final int ID_QUICK_REPLIES = 21;
     private static final int ID_MANAGE_QUICK_REPLIES = 22;
+    private static final int ID_CUT_MESSAGE = 23;
+    private static final int ID_AUTO_SENDER = 24;
+    private static final int ID_MANAGE_AUTO_SENDER = 25;
 
     private final int section;
 
@@ -158,7 +161,9 @@ public class BenchGramSettingsActivity extends UniversalFragment {
                     SharedSettings.benchGramGotoFirstMessage.get(),
                     SharedSettings.benchGramShowSeconds.get(),
                     SharedSettings.benchGramMentionAll.get(),
-                    SharedSettings.benchGramQuickReplies.get()
+                    SharedSettings.benchGramQuickReplies.get(),
+                    SharedSettings.benchGramCutMessage.get(),
+                    SharedSettings.benchGramAutoSender.get()
                 )
             ));
             items.add(UItem.asButton(
@@ -267,6 +272,17 @@ public class BenchGramSettingsActivity extends UniversalFragment {
             );
             items.add(UItem.asShadow(getString(R.string.BenchGramQuickRepliesInfo)));
             items.add(UItem.asButton(ID_MANAGE_QUICK_REPLIES, getString(R.string.BenchGramManageQuickReplies)));
+            items.add(
+                UItem.asCheck(ID_CUT_MESSAGE, getString(R.string.BenchGramCutMessageSetting))
+                    .setChecked(SharedSettings.benchGramCutMessage.get())
+            );
+            items.add(UItem.asShadow(getString(R.string.BenchGramCutMessageSettingInfo)));
+            items.add(
+                UItem.asCheck(ID_AUTO_SENDER, getString(R.string.BenchGramAutoSender))
+                    .setChecked(SharedSettings.benchGramAutoSender.get())
+            );
+            items.add(UItem.asShadow(getString(R.string.BenchGramAutoSenderInfo)));
+            items.add(UItem.asButton(ID_MANAGE_AUTO_SENDER, getString(R.string.BenchGramManageAutoSender)));
         } else if (section == SECTION_ACCOUNTS) {
             items.add(UItem.asHeader(getString(R.string.BenchGramAccountsSection)));
             items.add(
@@ -372,7 +388,185 @@ public class BenchGramSettingsActivity extends UniversalFragment {
             listView.adapter.update(true);
         } else if (item.id == ID_MANAGE_QUICK_REPLIES) {
             showQuickRepliesDialog();
+        } else if (item.id == ID_CUT_MESSAGE) {
+            SharedSettings.benchGramCutMessage.toggle();
+            listView.adapter.update(true);
+        } else if (item.id == ID_AUTO_SENDER) {
+            SharedSettings.benchGramAutoSender.toggle();
+            listView.adapter.update(true);
+        } else if (item.id == ID_MANAGE_AUTO_SENDER) {
+            showAutoSenderDialog();
         }
+    }
+
+    private void showAutoSenderDialog() {
+        if (getParentActivity() == null) {
+            return;
+        }
+        java.util.ArrayList<org.telegram.utils.BenchGramAutoSender.AutoSendRule> rules = org.telegram.utils.BenchGramAutoSender.getRules();
+        org.telegram.ui.ActionBar.AlertDialog.Builder builder = new org.telegram.ui.ActionBar.AlertDialog.Builder(getParentActivity(), getResourceProvider());
+        builder.setTitle(getString(R.string.BenchGramManageAutoSender));
+        if (rules.isEmpty()) {
+            builder.setMessage(getString(R.string.BenchGramNoAutoSenderRules));
+        } else {
+            CharSequence[] rows = new CharSequence[rules.size()];
+            for (int i = 0; i < rules.size(); i++) {
+                org.telegram.utils.BenchGramAutoSender.AutoSendRule r = rules.get(i);
+                String status = r.enabled
+                    ? org.telegram.messenger.LocaleController.formatString(R.string.BenchGramAutoSenderEveryMin, r.intervalMinutes)
+                    : getString(R.string.BenchGramAutoSenderPaused);
+                String title = (r.chatTitle != null && !r.chatTitle.isEmpty()) ? r.chatTitle : String.valueOf(r.dialogId);
+                rows[i] = title + " (" + status + ")\n" + r.text;
+            }
+            builder.setItems(rows, (dialog, which) -> showEditAutoSenderRuleDialog(rules.get(which)));
+        }
+        builder.setPositiveButton(getString(R.string.BenchGramAddAutoSenderRule), (dialog, which) -> showEditAutoSenderRuleDialog(null));
+        builder.setNegativeButton(getString(R.string.Close), null);
+        showDialog(builder.create());
+    }
+
+    private void showEditAutoSenderRuleDialog(org.telegram.utils.BenchGramAutoSender.AutoSendRule existingRule) {
+        if (getParentActivity() == null) {
+            return;
+        }
+        final long[] selectedDialogId = new long[]{existingRule != null ? existingRule.dialogId : 0};
+        final String[] selectedTitle = new String[]{existingRule != null ? existingRule.chatTitle : ""};
+
+        android.widget.LinearLayout layout = new android.widget.LinearLayout(getParentActivity());
+        layout.setOrientation(android.widget.LinearLayout.VERTICAL);
+        int pad = org.telegram.messenger.AndroidUtilities.dp(20);
+        layout.setPadding(pad, org.telegram.messenger.AndroidUtilities.dp(8), pad, 0);
+
+        android.widget.Button selectChatBtn = new android.widget.Button(getParentActivity());
+        selectChatBtn.setAllCaps(false);
+        selectChatBtn.setText(selectedDialogId[0] != 0
+            ? selectedTitle[0] + " (" + selectedDialogId[0] + ")"
+            : getString(R.string.BenchGramAutoSenderSelectChat));
+        selectChatBtn.setOnClickListener(v -> showPickChatDialog((did, title) -> {
+            selectedDialogId[0] = did;
+            selectedTitle[0] = title;
+            selectChatBtn.setText(title + " (" + did + ")");
+        }));
+        layout.addView(selectChatBtn);
+
+        android.widget.EditText textEdit = new android.widget.EditText(getParentActivity());
+        textEdit.setHint(getString(R.string.BenchGramAutoSenderMessageText));
+        if (existingRule != null) {
+            textEdit.setText(existingRule.text);
+        }
+        layout.addView(textEdit);
+
+        android.widget.EditText intervalEdit = new android.widget.EditText(getParentActivity());
+        intervalEdit.setHint(getString(R.string.BenchGramAutoSenderInterval));
+        intervalEdit.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
+        intervalEdit.setSingleLine(true);
+        intervalEdit.setText(String.valueOf(existingRule != null ? existingRule.intervalMinutes : 10));
+        layout.addView(intervalEdit);
+
+        org.telegram.ui.ActionBar.AlertDialog.Builder builder = new org.telegram.ui.ActionBar.AlertDialog.Builder(getParentActivity(), getResourceProvider());
+        builder.setTitle(getString(existingRule == null ? R.string.BenchGramAddAutoSenderRule : R.string.BenchGramManageAutoSender));
+        builder.setView(layout);
+        builder.setPositiveButton(getString(R.string.Save), (dialog, which) -> {
+            String txt = textEdit.getText().toString().trim();
+            int interval = 10;
+            try {
+                interval = Math.max(1, Integer.parseInt(intervalEdit.getText().toString().trim()));
+            } catch (Exception ignore) {}
+            if (selectedDialogId[0] != 0 && !txt.isEmpty()) {
+                java.util.ArrayList<org.telegram.utils.BenchGramAutoSender.AutoSendRule> rules = org.telegram.utils.BenchGramAutoSender.getRules();
+                if (existingRule == null) {
+                    org.telegram.utils.BenchGramAutoSender.AutoSendRule nr = new org.telegram.utils.BenchGramAutoSender.AutoSendRule();
+                    nr.id = System.currentTimeMillis();
+                    nr.dialogId = selectedDialogId[0];
+                    nr.chatTitle = selectedTitle[0];
+                    nr.text = txt;
+                    nr.intervalMinutes = interval;
+                    nr.lastSentMs = 0;
+                    nr.enabled = true;
+                    rules.add(nr);
+                } else {
+                    for (org.telegram.utils.BenchGramAutoSender.AutoSendRule r : rules) {
+                        if (r.id == existingRule.id) {
+                            r.dialogId = selectedDialogId[0];
+                            r.chatTitle = selectedTitle[0];
+                            r.text = txt;
+                            r.intervalMinutes = interval;
+                            break;
+                        }
+                    }
+                }
+                org.telegram.utils.BenchGramAutoSender.saveRules(rules);
+                org.telegram.utils.BenchGramAutoSender.checkAndSend();
+            }
+            showAutoSenderDialog();
+        });
+        if (existingRule != null) {
+            builder.setNeutralButton(getString(R.string.BenchGramAutoSenderToggle), (dialog, which) -> {
+                java.util.ArrayList<org.telegram.utils.BenchGramAutoSender.AutoSendRule> rules = org.telegram.utils.BenchGramAutoSender.getRules();
+                for (org.telegram.utils.BenchGramAutoSender.AutoSendRule r : rules) {
+                    if (r.id == existingRule.id) {
+                        r.enabled = !r.enabled;
+                        break;
+                    }
+                }
+                org.telegram.utils.BenchGramAutoSender.saveRules(rules);
+                showAutoSenderDialog();
+            });
+            builder.setNegativeButton(getString(R.string.Delete), (dialog, which) -> {
+                java.util.ArrayList<org.telegram.utils.BenchGramAutoSender.AutoSendRule> rules = org.telegram.utils.BenchGramAutoSender.getRules();
+                for (int i = 0; i < rules.size(); i++) {
+                    if (rules.get(i).id == existingRule.id) {
+                        rules.remove(i);
+                        break;
+                    }
+                }
+                org.telegram.utils.BenchGramAutoSender.saveRules(rules);
+                showAutoSenderDialog();
+            });
+        } else {
+            builder.setNegativeButton(getString(R.string.Cancel), null);
+        }
+        showDialog(builder.create());
+    }
+
+    private interface ChatPickCallback {
+        void onPicked(long dialogId, String title);
+    }
+
+    private void showPickChatDialog(ChatPickCallback callback) {
+        if (getParentActivity() == null) {
+            return;
+        }
+        java.util.ArrayList<org.telegram.tgnet.TLRPC.Dialog> dialogs = getMessagesController().getAllDialogs();
+        final java.util.ArrayList<Long> ids = new java.util.ArrayList<>();
+        final java.util.ArrayList<String> names = new java.util.ArrayList<>();
+        for (int i = 0; i < dialogs.size() && ids.size() < 60; i++) {
+            org.telegram.tgnet.TLRPC.Dialog d = dialogs.get(i);
+            if (d == null || d.id == 0) continue;
+            String title = null;
+            if (d.id < 0) {
+                org.telegram.tgnet.TLRPC.Chat chat = getMessagesController().getChat(-d.id);
+                if (chat != null && chat.title != null) {
+                    title = chat.title;
+                }
+            } else {
+                org.telegram.tgnet.TLRPC.User user = getMessagesController().getUser(d.id);
+                if (user != null) {
+                    title = org.telegram.messenger.UserObject.getUserName(user);
+                }
+            }
+            if (title != null && !title.isEmpty()) {
+                ids.add(d.id);
+                names.add(title);
+            }
+        }
+        org.telegram.ui.ActionBar.AlertDialog.Builder builder = new org.telegram.ui.ActionBar.AlertDialog.Builder(getParentActivity(), getResourceProvider());
+        builder.setTitle(getString(R.string.BenchGramAutoSenderSelectChat));
+        builder.setItems(names.toArray(new CharSequence[0]), (dialog, which) -> {
+            callback.onPicked(ids.get(which), names.get(which));
+        });
+        builder.setNegativeButton(getString(R.string.Cancel), null);
+        showDialog(builder.create());
     }
 
     private void showQuickRepliesDialog() {

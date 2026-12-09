@@ -103,6 +103,12 @@ public final class SharedSettings {
     public static final BooleanSetting benchGramQuickReplies =
         BooleanSetting.of("benchgram_quick_replies", true);
 
+    public static final BooleanSetting benchGramCutMessage =
+        BooleanSetting.of("benchgram_cut_message", true);
+
+    public static final BooleanSetting benchGramAutoSender =
+        BooleanSetting.of("benchgram_auto_sender", true);
+
     public static java.util.LinkedHashMap<String, String> getBenchGramQuickReplies() {
         java.util.LinkedHashMap<String, String> map = new java.util.LinkedHashMap<>();
         try {

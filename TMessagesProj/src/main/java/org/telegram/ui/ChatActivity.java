@@ -1300,6 +1300,7 @@ public class ChatActivity extends BaseFragment implements
     public final static int OPTION_STOP_LIVE_LOCATION = 118;
     public final static int OPTION_BENCHGRAM_COPY_MESSAGE_ID = 119;
     public final static int OPTION_BENCHGRAM_VIEW_EDIT_HISTORY = 120;
+    public final static int OPTION_BENCHGRAM_CUT_MESSAGE = 121;
 
     private final static int[] allowedNotificationsDuringChatListAnimations = new int[]{
             NotificationCenter.messagesRead,
@@ -35016,6 +35017,22 @@ public class ChatActivity extends BaseFragment implements
                 }
                 break;
             }
+            case OPTION_BENCHGRAM_CUT_MESSAGE: {
+                if (selectedObject != null) {
+                    CharSequence content = getMessageContent(selectedObject, 0, false);
+                    if (!TextUtils.isEmpty(content)) {
+                        AndroidUtilities.addToClipboard(content);
+                        if (BulletinFactory.canShowBulletin(ChatActivity.this)) {
+                            BulletinFactory.of(ChatActivity.this).createCopyBulletin(LocaleController.getString(R.string.BenchGramCutMessageDone)).show();
+                        }
+                    }
+                    if (getParentActivity() != null) {
+                        preserveDim = true;
+                        createDeleteMessagesAlert(selectedObject, selectedObjectGroup, true);
+                    }
+                }
+                break;
+            }
             case OPTION_BENCHGRAM_VIEW_EDIT_HISTORY: {
                 if (selectedObject != null && getParentActivity() != null) {
                     long did = selectedObject.getDialogId();
@@ -47206,6 +47223,11 @@ public class ChatActivity extends BaseFragment implements
                 items.add(LocaleController.getString(R.string.BenchGramViewEditHistory));
                 options.add(OPTION_BENCHGRAM_VIEW_EDIT_HISTORY);
                 icons.add(R.drawable.msg_edit);
+            }
+            if (SharedSettings.benchGramCutMessage.get() && options.contains(OPTION_DELETE) && !TextUtils.isEmpty(getMessageContent(selectedObject, 0, false))) {
+                items.add(LocaleController.getString(R.string.BenchGramCutMessage));
+                options.add(OPTION_BENCHGRAM_CUT_MESSAGE);
+                icons.add(R.drawable.msg_copy);
             }
         }
     }
