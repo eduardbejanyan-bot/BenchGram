@@ -3,9 +3,9 @@ package org.telegram.utils;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.telegram.messenger.AndroidUtilities;
+import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.SendMessagesHelper;
 import org.telegram.messenger.UserConfig;
-import org.telegram.utils.settings.SettingsPreferences;
 import org.telegram.utils.settings.SharedSettings;
 
 import java.util.ArrayList;
@@ -50,7 +50,7 @@ public final class BenchGramAutoSender {
     public static ArrayList<AutoSendRule> getRules() {
         ArrayList<AutoSendRule> list = new ArrayList<>();
         try {
-            String raw = SettingsPreferences.get().getString(PREF_KEY, "[]");
+            String raw = MessagesController.getGlobalMainSettings().getString(PREF_KEY, "[]");
             JSONArray arr = new JSONArray(raw);
             for (int i = 0; i < arr.length(); i++) {
                 JSONObject obj = arr.optJSONObject(i);
@@ -85,7 +85,7 @@ public final class BenchGramAutoSender {
                 obj.put("enabled", rule.enabled);
                 arr.put(obj);
             }
-            SettingsPreferences.get().edit().putString(PREF_KEY, arr.toString()).apply();
+            MessagesController.getGlobalMainSettings().edit().putString(PREF_KEY, arr.toString()).apply();
         } catch (Exception ignore) {}
     }
 
