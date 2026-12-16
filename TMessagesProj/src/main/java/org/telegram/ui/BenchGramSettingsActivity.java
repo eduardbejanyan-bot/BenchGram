@@ -40,6 +40,7 @@ public class BenchGramSettingsActivity extends UniversalFragment {
     private static final int ID_CUT_MESSAGE = 23;
     private static final int ID_AUTO_SENDER = 24;
     private static final int ID_MANAGE_AUTO_SENDER = 25;
+    private static final int ID_TERMS = 26;
 
     @Override
     protected boolean useSimpleActionBar() {
@@ -192,6 +193,7 @@ public class BenchGramSettingsActivity extends UniversalFragment {
                 .setChecked(SharedSettings.benchGramFastMode.get())
         );
         items.add(UItem.asShadow(getString(R.string.BenchGramFastModeInfo)));
+        items.add(UItem.asButton(ID_TERMS, getString(R.string.BenchGramTermsButton)));
     }
 
     @Override
@@ -266,6 +268,8 @@ public class BenchGramSettingsActivity extends UniversalFragment {
             listView.adapter.update(true);
         } else if (item.id == ID_MANAGE_AUTO_SENDER) {
             presentFragment(new BenchGramAutoSenderActivity());
+        } else if (item.id == ID_TERMS) {
+            org.telegram.utils.BenchGramTermsHelper.showReadOnly(getParentActivity(), getResourceProvider());
         }
     }
 

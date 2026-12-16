@@ -107,6 +107,12 @@
     <string name="BenchGramAutoSenderNotSelected">Tap to select chat</string>
     <string name="BenchGramAutoSenderTestSent">Message queued for sending</string>
     <string name="BenchGramAutoSenderValidation">Select a chat and enter message text</string>
+    <string name="BenchGramTermsTitle">BenchGram Terms of Use</string>
+    <string name="BenchGramTermsBody">Welcome to BenchGram!\n\nPlease read these Terms of Use carefully before using the application:\n\n1. General Provisions\nBenchGram is an unofficial Telegram client based on open-source code using the official Telegram API.\n\n2. Privacy &amp; Local Storage\nBenchGram does not collect, sell, or share your personal data, passwords, or messages with third parties. Extended features (such as Anti-Delete, Edit History, Quick Replies, and Auto-Sender) operate strictly locally on your device.\n\n3. User Responsibility\nYou are solely responsible for your actions and compliance with Telegram Terms of Service and applicable laws when using extended client features (including Ghost Mode, saving restricted media, and scheduled auto-sending).\n\n4. Disclaimer\nThis software is provided \"as is\" without warranties of any kind. The developer is not liable for account restrictions or data loss resulting from misuse.\n\nBy checking the box below and tapping Accept, you confirm that you have read and agree to these Terms.</string>
+    <string name="BenchGramTermsAgree">I have read and accept the Terms of Use</string>
+    <string name="BenchGramTermsAccept">Accept &amp; Continue</string>
+    <string name="BenchGramTermsDecline">Decline &amp; Exit</string>
+    <string name="BenchGramTermsButton">Terms of Use</string>
     <string name="BenchGramFastMode">Fast Performance Mode</string>
     <string name="BenchGramFastModeInfo">Speed up screen transitions, disable background telemetry logs and optimize loading.</string>
     <string name="LanguageName">English</string>
