@@ -72,7 +72,6 @@ public final class BenchGramTermsHelper {
         builder.setView(container);
 
         if (mandatory) {
-            builder.setCancelable(false);
             builder.setPositiveButton(LocaleController.getString(R.string.BenchGramTermsAccept), (dialog, which) -> {
                 if (checkBoxCell != null && checkBoxCell.isChecked()) {
                     SharedSettings.benchGramTermsAccepted.set(true);
