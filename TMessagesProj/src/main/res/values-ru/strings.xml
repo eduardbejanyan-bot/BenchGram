@@ -110,6 +110,15 @@
     <string name="BenchGramTermsAccept">Принять и продолжить</string>
     <string name="BenchGramTermsDecline">Отклонить и выйти</string>
     <string name="BenchGramTermsButton">Пользовательское соглашение</string>
+    <string name="BenchGramVisualStarsSection">Визуальные Звезды, Подарки и NFT</string>
+    <string name="BenchGramVisualStarsMode">Миллионы звезд, подарки и NFT (локально)</string>
+    <string name="BenchGramVisualStarsModeInfo">Локальный визуальный режим: миллионы звезд с пополнением, отправка любых подарков, покупка и передача NFT (видно только у вас).</string>
+    <string name="BenchGramVisualStarsTopUp">Пополнить визуальные звезды</string>
+    <string name="BenchGramVisualStarsBalance">Текущий баланс: %s ⭐️</string>
+    <string name="BenchGramVisualStarsAddMillion">+1 000 000 ⭐️</string>
+    <string name="BenchGramVisualStarsAddTenMillion">Пополнить</string>
+    <string name="BenchGramVisualStarsCustomAmount">Сколько звезд добавить</string>
+    <string name="BenchGramVisualStarsClearGifts">Очистить локальные подарки</string>
     <string name="BenchGramFastMode">Режим максимальной скорости</string>
     <string name="BenchGramFastModeInfo">Ускоряет переходы и анимации, отключает фоновую отправку логов и ускоряет загрузку.</string>
     <string name="LanguageName">Русский</string>

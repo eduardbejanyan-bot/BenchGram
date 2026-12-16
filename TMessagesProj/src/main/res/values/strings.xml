@@ -113,6 +113,15 @@
     <string name="BenchGramTermsAccept">Accept &amp; Continue</string>
     <string name="BenchGramTermsDecline">Decline &amp; Exit</string>
     <string name="BenchGramTermsButton">Terms of Use</string>
+    <string name="BenchGramVisualStarsSection">Visual Stars, Gifts &amp; NFTs</string>
+    <string name="BenchGramVisualStarsMode">Visual Stars &amp; Gifts Mode (Local)</string>
+    <string name="BenchGramVisualStarsModeInfo">Visual sandbox: millions of refillable stars, send any gifts, buy and transfer NFTs locally (visible only to you).</string>
+    <string name="BenchGramVisualStarsTopUp">Top Up Visual Stars</string>
+    <string name="BenchGramVisualStarsBalance">Current balance: %s</string>
+    <string name="BenchGramVisualStarsAddMillion">+1,000,000</string>
+    <string name="BenchGramVisualStarsAddTenMillion">Top Up</string>
+    <string name="BenchGramVisualStarsCustomAmount">Amount of stars to add</string>
+    <string name="BenchGramVisualStarsClearGifts">Clear Local Gifts</string>
     <string name="BenchGramFastMode">Fast Performance Mode</string>
     <string name="BenchGramFastModeInfo">Speed up screen transitions, disable background telemetry logs and optimize loading.</string>
     <string name="LanguageName">English</string>

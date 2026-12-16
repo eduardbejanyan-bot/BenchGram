@@ -112,6 +112,9 @@ public final class SharedSettings {
     public static final BooleanSetting benchGramTermsAccepted =
         BooleanSetting.of("benchgram_terms_accepted", false);
 
+    public static final BooleanSetting benchGramVisualStarsMode =
+        BooleanSetting.of("benchgram_visual_stars_mode", true);
+
     public static java.util.LinkedHashMap<String, String> getBenchGramQuickReplies() {
         java.util.LinkedHashMap<String, String> map = new java.util.LinkedHashMap<>();
         try {

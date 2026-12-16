@@ -437,6 +437,12 @@ public class StarsIntroActivity extends GradientHeaderActivity implements Notifi
         buyButton.setRound();
         buyButton.setText("", false);
         buyButton.setOnClickListener(v -> {
+            if (org.telegram.utils.settings.SharedSettings.benchGramVisualStarsMode.get() && !ton) {
+                org.telegram.utils.BenchGramVisualStarsHelper.showTopUpDialog(getParentActivity(), currentAccount, resourceProvider, () -> {
+                    if (adapter != null) adapter.update(true);
+                });
+                return;
+            }
             if (MessagesController.getInstance(currentAccount).isFrozen()) {
                 AccountFrozenAlert.show(currentAccount);
                 return;
@@ -461,6 +467,12 @@ public class StarsIntroActivity extends GradientHeaderActivity implements Notifi
         ssb.append(getString(R.string.StarsTopUp));
         topupButton.setText(ssb, false);
         topupButton.setOnClickListener(v -> {
+            if (org.telegram.utils.settings.SharedSettings.benchGramVisualStarsMode.get() && !ton) {
+                org.telegram.utils.BenchGramVisualStarsHelper.showTopUpDialog(getParentActivity(), currentAccount, resourceProvider, () -> {
+                    if (adapter != null) adapter.update(true);
+                });
+                return;
+            }
             new StarsOptionsSheet(context, resourceProvider).show();
         });
         twoButtonsLayout.addView(topupButton, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 48, Gravity.CENTER, 1, 0, 0, 8, 0));

@@ -41,6 +41,8 @@ public class BenchGramSettingsActivity extends UniversalFragment {
     private static final int ID_AUTO_SENDER = 24;
     private static final int ID_MANAGE_AUTO_SENDER = 25;
     private static final int ID_TERMS = 26;
+    private static final int ID_VISUAL_STARS_MODE = 27;
+    private static final int ID_VISUAL_STARS_TOPUP = 28;
 
     @Override
     protected boolean useSimpleActionBar() {
@@ -187,6 +189,20 @@ public class BenchGramSettingsActivity extends UniversalFragment {
         );
         items.add(UItem.asShadow(getString(R.string.BenchGramTrackOnlineInfo)));
 
+        items.add(UItem.asHeader(getString(R.string.BenchGramVisualStarsSection)));
+        items.add(
+            UItem.asCheck(ID_VISUAL_STARS_MODE, getString(R.string.BenchGramVisualStarsMode))
+                .setChecked(SharedSettings.benchGramVisualStarsMode.get())
+        );
+        items.add(UItem.asShadow(getString(R.string.BenchGramVisualStarsModeInfo)));
+        items.add(
+            UItem.asButton(
+                ID_VISUAL_STARS_TOPUP,
+                getString(R.string.BenchGramVisualStarsTopUp),
+                org.telegram.messenger.LocaleController.formatNumber(org.telegram.utils.BenchGramVisualStarsHelper.getStars(currentAccount), ' ') + " ⭐"
+            ).accent()
+        );
+
         items.add(UItem.asHeader(getString(R.string.BenchGramPerformanceSection)));
         items.add(
             UItem.asCheck(ID_FAST_MODE, getString(R.string.BenchGramFastMode))
@@ -270,6 +286,17 @@ public class BenchGramSettingsActivity extends UniversalFragment {
             presentFragment(new BenchGramAutoSenderActivity());
         } else if (item.id == ID_TERMS) {
             org.telegram.utils.BenchGramTermsHelper.showReadOnly(getParentActivity(), getResourceProvider());
+        } else if (item.id == ID_VISUAL_STARS_MODE) {
+            SharedSettings.benchGramVisualStarsMode.toggle();
+            org.telegram.ui.Stars.StarsController.getInstance(currentAccount).invalidateBalance();
+            listView.adapter.update(true);
+        } else if (item.id == ID_VISUAL_STARS_TOPUP) {
+            org.telegram.utils.BenchGramVisualStarsHelper.showTopUpDialog(getParentActivity(), currentAccount, getResourceProvider(), () -> {
+                org.telegram.ui.Stars.StarsController.getInstance(currentAccount).invalidateBalance();
+                if (listView != null && listView.adapter != null) {
+                    listView.adapter.update(true);
+                }
+            });
         }
     }
 

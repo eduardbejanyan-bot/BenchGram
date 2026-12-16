@@ -7827,6 +7827,65 @@ public class StarGiftSheet extends BottomSheetWithRecyclerListView implements No
             return;
         }
 
+        if (org.telegram.utils.settings.SharedSettings.benchGramVisualStarsMode.get()) {
+            if (transfer_stars > 0 && !org.telegram.utils.BenchGramVisualStarsHelper.deductStars(currentAccount, transfer_stars)) {
+                org.telegram.utils.BenchGramVisualStarsHelper.showTopUpDialog(LaunchActivity.instance, currentAccount, resourcesProvider, null);
+                if (done != null) {
+                    TLRPC.TL_error err = new TLRPC.TL_error();
+                    err.text = "BALANCE_TOO_LOW";
+                    done.run(err);
+                }
+                return;
+            }
+            TL_stars.StarGift giftObj = getUniqueGift();
+            if (giftObj == null && savedStarGift != null) {
+                giftObj = savedStarGift.gift;
+            }
+            if (giftObj != null) {
+                giftObj.owner_id = MessagesController.getInstance(currentAccount).getPeer(dialogId);
+                if (giftObj.owner_id != null) {
+                    giftObj.flags |= 1;
+                }
+                TLRPC.TL_messageActionStarGiftUnique action = new TLRPC.TL_messageActionStarGiftUnique();
+                action.gift = giftObj;
+                action.transferred = true;
+                action.saved = true;
+                action.from_id = MessagesController.getInstance(currentAccount).getPeer(fromDialogId);
+                action.peer = MessagesController.getInstance(currentAccount).getPeer(dialogId);
+                action.transfer_stars = transfer_stars;
+                int msgId = org.telegram.utils.BenchGramVisualStarsHelper.insertLocalGiftMessage(currentAccount, dialogId, action);
+                TL_stars.SavedStarGift newSaved = org.telegram.utils.BenchGramVisualStarsHelper.createSavedGift(currentAccount, giftObj, false, null, msgId);
+                org.telegram.utils.BenchGramVisualStarsHelper.addVisualGift(currentAccount, dialogId, newSaved);
+            }
+            if (savedStarGift != null) {
+                org.telegram.utils.BenchGramVisualStarsHelper.removeVisualGift(currentAccount, fromDialogId, savedStarGift.saved_id, giftObj != null ? giftObj.id : 0);
+                StarsController.getInstance(currentAccount).removeProfileGiftLocally(fromDialogId, savedStarGift);
+            }
+            StarsController.getInstance(currentAccount).invalidateProfileGifts(dialogId);
+            if (done != null) {
+                done.run(null);
+            }
+            BaseFragment lastFragment = LaunchActivity.getSafeLastFragment();
+            if (lastFragment != null) {
+                if (dialogId >= 0 && fromDialogId >= 0) {
+                    ChatActivity chat = ChatActivity.of(dialogId);
+                    chat.whenFullyVisible(() -> {
+                        BulletinFactory.of(chat)
+                            .createSimpleBulletin(R.raw.forward, getString(R.string.Gift2TransferredTitle), AndroidUtilities.replaceTags(formatString(R.string.Gift2TransferredText, getGiftName(), DialogObject.getShortName(dialogId))))
+                            .ignoreDetach()
+                            .show();
+                    });
+                    lastFragment.presentFragment(chat);
+                } else {
+                    BulletinFactory.of(lastFragment)
+                        .createSimpleBulletin(R.raw.forward, getString(R.string.Gift2TransferredTitle), AndroidUtilities.replaceTags(formatString(R.string.Gift2TransferredText, getGiftName(), DialogObject.getShortName(dialogId))))
+                        .ignoreDetach()
+                        .show();
+                }
+            }
+            return;
+        }
+
         if (transfer_stars <= 0) {
             final TL_stars.transferStarGift req = new TL_stars.transferStarGift();
             req.stargift = inputStarGift;

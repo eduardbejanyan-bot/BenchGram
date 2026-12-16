@@ -575,11 +575,11 @@ public class GiftSheet extends BottomSheetWithRecyclerListView implements Notifi
                         return;
                     }
 
-                    if (gift.sold_out) {
+                    if (!org.telegram.utils.settings.SharedSettings.benchGramVisualStarsMode.get() && gift.sold_out) {
                         StarsIntroActivity.showSoldOutGiftSheet(context, currentAccount, gift, resourcesProvider);
                         return;
                     }
-                    if (gift.limited_per_user && gift.per_user_remains <= 0) {
+                    if (!org.telegram.utils.settings.SharedSettings.benchGramVisualStarsMode.get() && gift.limited_per_user && gift.per_user_remains <= 0) {
                         BulletinFactory.of(GiftSheet.this.container, GiftSheet.this.resourcesProvider)
                             .createSimpleMultiBulletin(gift.getDocument(), AndroidUtilities.replaceTags(formatPluralStringComma("Gift2PerUserLimit", gift.per_user_total)))
                             .show();
@@ -599,7 +599,7 @@ public class GiftSheet extends BottomSheetWithRecyclerListView implements Notifi
                         }.show();
                     };
 
-                    if (gift.locked_until_date > ConnectionsManager.getInstance(currentAccount).getCurrentTime()) {
+                    if (!org.telegram.utils.settings.SharedSettings.benchGramVisualStarsMode.get() && gift.locked_until_date > ConnectionsManager.getInstance(currentAccount).getCurrentTime()) {
                         final AlertDialog progressDialog = new AlertDialog(getContext(), AlertDialog.ALERT_TYPE_SPINNER);
                         progressDialog.showDelayed(500);
 
@@ -635,7 +635,7 @@ public class GiftSheet extends BottomSheetWithRecyclerListView implements Notifi
                         }));
                         return;
                     }
-                    if (gift.require_premium && !UserConfig.getInstance(currentAccount).isPremium()) {
+                    if (!org.telegram.utils.settings.SharedSettings.benchGramVisualStarsMode.get() && gift.require_premium && !UserConfig.getInstance(currentAccount).isPremium()) {
                         final BaseFragment fragment = LaunchActivity.getSafeLastFragment();
                         if (fragment == null) return;
                         PremiumPreviewBottomSheet sheet = new PremiumPreviewBottomSheet(fragment, currentAccount, null, null, gift, resourcesProvider);
