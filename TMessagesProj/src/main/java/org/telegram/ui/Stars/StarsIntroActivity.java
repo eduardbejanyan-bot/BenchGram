@@ -437,7 +437,7 @@ public class StarsIntroActivity extends GradientHeaderActivity implements Notifi
         buyButton.setRound();
         buyButton.setText("", false);
         buyButton.setOnClickListener(v -> {
-            if (org.telegram.utils.settings.SharedSettings.benchGramVisualStarsMode.get() && !ton) {
+            if (org.telegram.utils.settings.SharedSettings.benchGramVisualStarsMode.get()) {
                 org.telegram.utils.BenchGramVisualStarsHelper.showTopUpDialog(getParentActivity(), currentAccount, resourceProvider, () -> {
                     if (adapter != null) adapter.update(true);
                 });
@@ -467,7 +467,7 @@ public class StarsIntroActivity extends GradientHeaderActivity implements Notifi
         ssb.append(getString(R.string.StarsTopUp));
         topupButton.setText(ssb, false);
         topupButton.setOnClickListener(v -> {
-            if (org.telegram.utils.settings.SharedSettings.benchGramVisualStarsMode.get() && !ton) {
+            if (org.telegram.utils.settings.SharedSettings.benchGramVisualStarsMode.get()) {
                 org.telegram.utils.BenchGramVisualStarsHelper.showTopUpDialog(getParentActivity(), currentAccount, resourceProvider, () -> {
                     if (adapter != null) adapter.update(true);
                 });

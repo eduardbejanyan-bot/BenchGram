@@ -3023,15 +3023,16 @@ public class StarsController {
             if (whenDone != null) {
                 whenDone.run(true, null);
             }
+            final long finalStars = stars;
             final BaseFragment fragment = LaunchActivity.getLastFragment();
             if (fragment != null) {
                 if (dialogId == UserConfig.getInstance(currentAccount).getClientUserId()) {
-                    BulletinFactory.of(fragment).createEmojiBulletin(gift.sticker, getString(R.string.StarsGiftCompleted), AndroidUtilities.replaceTags(formatPluralString("StarsGiftCompletedText", (int) stars))).show(true);
+                    BulletinFactory.of(fragment).createEmojiBulletin(gift.sticker, getString(R.string.StarsGiftCompleted), AndroidUtilities.replaceTags(formatPluralString("StarsGiftCompletedText", (int) finalStars))).show(true);
                 } else {
                     NotificationCenter.getInstance(currentAccount).postNotificationName(NotificationCenter.closeProfileActivity, dialogId, false);
                     NotificationCenter.getInstance(currentAccount).postNotificationName(NotificationCenter.closeChatActivity, dialogId, false);
                     final ChatActivity chatActivity = ChatActivity.of(dialogId);
-                    chatActivity.whenFullyVisible(() -> BulletinFactory.of(chatActivity).createEmojiBulletin(gift.sticker, getString(R.string.StarsGiftCompleted), AndroidUtilities.replaceTags(formatPluralString("StarsGiftCompletedText", (int) stars))).show(true));
+                    chatActivity.whenFullyVisible(() -> BulletinFactory.of(chatActivity).createEmojiBulletin(gift.sticker, getString(R.string.StarsGiftCompleted), AndroidUtilities.replaceTags(formatPluralString("StarsGiftCompletedText", (int) finalStars))).show(true));
                     fragment.presentFragment(chatActivity);
                 }
             }
